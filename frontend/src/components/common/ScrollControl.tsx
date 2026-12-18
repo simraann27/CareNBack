@@ -53,7 +53,7 @@ export function ScrollControl() {
       return;
     }
 
-    const headerOffset = 88;
+    const headerOffset = 0;
     const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null,
     );

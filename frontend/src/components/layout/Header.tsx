@@ -9,21 +9,11 @@ import { EDITORIAL_EASE } from '@/lib/motion';
 import { useTheme } from '@/hooks/useTheme';
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 18);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -64,11 +54,7 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
-        scrolled
-          ? 'glass-surface shadow-[0_8px_28px_-14px_rgba(16,34,46,0.16)] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.55)]'
-          : 'bg-[#FAF7F2]/75 dark:bg-[#0B151D]/80'
-      }`}
+      className="relative z-50 w-full bg-[#FAF7F2]/75 dark:bg-[#0B151D]/80"
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
