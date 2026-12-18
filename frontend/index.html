@@ -17,7 +17,20 @@
     />
     <meta property="og:url" content="https://careandback.example/" />
     <meta name="theme-color" content="#FAF7F2" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('care-and-back-theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -33,7 +46,7 @@
       />
     </noscript>
   </head>
-  <body class="bg-[#FAF7F2] text-[#10222E] antialiased selection:bg-[#1F5E5B]/15 selection:text-[#10222E]">
+  <body class="antialiased selection:bg-[#1F5E5B]/20">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

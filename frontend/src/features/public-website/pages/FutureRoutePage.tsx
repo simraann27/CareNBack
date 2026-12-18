@@ -17,18 +17,18 @@ export function FutureRoutePage({
 }: FutureRoutePageProps) {
   return (
     <section className="mx-auto max-w-3xl px-4 py-24 sm:px-6 lg:px-8">
-      <div className="rounded-sm border border-[#E4DCCE] bg-[#FDFBF7] p-8 shadow-xs sm:p-12">
+      <div className="card-elevated rounded-2xl p-8 sm:p-12">
         <Badge variant="champagne">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           {eyebrow}
         </Badge>
-        <h1 className="mt-5 font-serif text-4xl font-medium text-[#10222E]">
+        <h1 className="mt-5 font-serif text-4xl font-medium text-[#10222E] dark:text-[#F4EFE6]">
           {title}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-[#4A5A65]">
+        <p className="mt-4 text-base leading-relaxed text-[#4A5A65] dark:text-[#A9B7C2]">
           {description}
         </p>
-        <p className="mt-4 rounded-sm border border-[#E4DCCE] bg-[#F3EDE3]/70 p-4 text-sm leading-relaxed text-[#10222E]">
+        <p className="mt-4 rounded-xl border border-[#E4DCCE] bg-[#F3EDE3]/70 p-4 text-sm leading-relaxed text-[#10222E] dark:border-white/12 dark:bg-[#192C3B] dark:text-[#E7E0D4]">
           {phaseNote}
         </p>
 

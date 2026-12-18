@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, m } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandMark } from '@/components/common/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { PRIMARY_NAV_ITEMS } from '@/features/public-website/data/navigation';
 import { EDITORIAL_EASE } from '@/lib/motion';
+import { useTheme } from '@/hooks/useTheme';
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => {
@@ -46,14 +49,16 @@ export function Header() {
       return;
     }
 
+    const behavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+
     if (hash === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior });
       return;
     }
 
     const target = document.getElementById(hash);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+      target.scrollIntoView({ behavior });
     }
   };
 
@@ -61,24 +66,26 @@ export function Header() {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? 'glass-surface border-b border-[#E4DCCE] shadow-xs'
-          : 'border-b border-transparent bg-[#FAF7F2]/90'
+          ? 'glass-surface shadow-[0_8px_28px_-14px_rgba(16,34,46,0.16)] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.55)]'
+          : 'bg-[#FAF7F2]/75 dark:bg-[#0B151D]/80'
       }`}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           onClick={() => handleSectionLink('/#top')}
-          className="rounded-sm py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5E5B]"
+          className="rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5E5B]"
         >
           <BrandMark />
         </Link>
 
         {/* Desktop navigation */}
-        <nav aria-label="Primary Navigation" className="hidden items-center gap-5 xl:gap-7 lg:flex">
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden items-center gap-5 xl:gap-7 lg:flex"
+        >
           {PRIMARY_NAV_ITEMS.map((item) => {
-            const isActive =
-              item.isRoute && location.pathname === item.href;
+            const isActive = item.isRoute && location.pathname === item.href;
 
             if (item.isRoute) {
               return (
@@ -87,8 +94,8 @@ export function Header() {
                   to={item.href}
                   className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#1F5E5B] underline decoration-[#1F5E5B] underline-offset-8'
-                      : 'text-[#10222E]/85 hover:text-[#1F5E5B]'
+                      ? 'text-[#1F5E5B] underline decoration-[#1F5E5B] underline-offset-8 dark:text-[#4CA9A3] dark:decoration-[#4CA9A3]'
+                      : 'text-[#10222E]/85 hover:text-[#1F5E5B] dark:text-[#E7E0D4]/85 dark:hover:text-[#4CA9A3]'
                   }`}
                 >
                   {item.label}
@@ -104,7 +111,7 @@ export function Header() {
                   event.preventDefault();
                   handleSectionLink(item.href);
                 }}
-                className="text-sm font-medium text-[#10222E]/85 transition-colors duration-150 hover:text-[#1F5E5B]"
+                className="text-sm font-medium text-[#10222E]/85 transition-colors duration-150 hover:text-[#1F5E5B] dark:text-[#E7E0D4]/85 dark:hover:text-[#4CA9A3]"
               >
                 {item.label}
               </a>
@@ -113,10 +120,28 @@ export function Header() {
         </nav>
 
         {/* Desktop actions */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            title={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#D8CEBC]/80 bg-[#FDFBF7]/80 text-[#10222E] transition-colors hover:border-[#1F5E5B] hover:text-[#1F5E5B] dark:border-white/15 dark:bg-[#162837]/80 dark:text-[#F4EFE6] dark:hover:border-[#4CA9A3] dark:hover:text-[#4CA9A3]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[#D4B275]" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
           <Link
             to="/sign-in"
-            className="rounded-sm px-3 py-2 text-sm font-medium text-[#10222E]/85 transition-colors hover:bg-[#F3EDE3] hover:text-[#10222E]"
+            className="rounded-xl px-3 py-2 text-sm font-medium text-[#10222E]/85 transition-colors hover:bg-[#EFE7D9]/70 hover:text-[#10222E] dark:text-[#E7E0D4]/85 dark:hover:bg-white/10 dark:hover:text-[#F4EFE6]"
           >
             Sign In
           </Link>
@@ -130,17 +155,40 @@ export function Header() {
           </Button>
         </div>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#E4DCCE] bg-[#FDFBF7] text-[#10222E] transition-colors hover:bg-[#F3EDE3] lg:hidden"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation-drawer"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setMobileOpen((prev) => !prev)}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#E4DCCE] bg-[#FDFBF7] text-[#10222E] transition-colors hover:bg-[#F3EDE3] dark:border-white/15 dark:bg-[#162837] dark:text-[#F4EFE6] dark:hover:bg-[#1D3447]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[#D4B275]" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#E4DCCE] bg-[#FDFBF7] text-[#10222E] transition-colors hover:bg-[#F3EDE3] dark:border-white/15 dark:bg-[#162837] dark:text-[#F4EFE6] dark:hover:bg-[#1D3447]"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={
+              mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
+            }
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
@@ -152,7 +200,7 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
-            className="border-t border-[#E4DCCE] bg-[#FAF7F2] px-4 pb-6 pt-4 shadow-md lg:hidden"
+            className="glass-surface border-t px-4 pb-6 pt-4 shadow-lg lg:hidden"
           >
             <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
               {PRIMARY_NAV_ITEMS.map((item) =>
@@ -160,11 +208,11 @@ export function Header() {
                   <Link
                     key={item.label}
                     to={item.href}
-                    className="flex items-center justify-between rounded-sm px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#F3EDE3]"
+                    className="flex items-center justify-between rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
                   >
                     <span>{item.label}</span>
                     {item.isFuture ? (
-                      <span className="text-[11px] uppercase tracking-wider text-[#1F5E5B]">
+                      <span className="text-[11px] uppercase tracking-wider text-[#1F5E5B] dark:text-[#4CA9A3]">
                         Soon
                       </span>
                     ) : null}
@@ -177,7 +225,7 @@ export function Header() {
                       event.preventDefault();
                       handleSectionLink(item.href);
                     }}
-                    className="rounded-sm px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#F3EDE3]"
+                    className="rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
                   >
                     {item.label}
                   </a>
@@ -185,13 +233,13 @@ export function Header() {
               )}
               <Link
                 to="/sign-in"
-                className="rounded-sm px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#F3EDE3]"
+                className="rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
               >
                 Sign In
               </Link>
             </nav>
 
-            <div className="mt-4 border-t border-[#E4DCCE] pt-4">
+            <div className="mt-4 pt-2">
               <Button
                 variant="primary"
                 size="md"
