@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { ClientJourneySection } from '@/features/public-website/sections/ClientJourneySection';
+import { FaqSection } from '@/features/public-website/sections/FaqSection';
+import { HeroSection } from '@/features/public-website/sections/HeroSection';
+import { HowItWorksSection } from '@/features/public-website/sections/HowItWorksSection';
+import { InquiryContactSection } from '@/features/public-website/sections/InquiryContactSection';
+import { PlansSection } from '@/features/public-website/sections/PlansSection';
+import { ServicesSection } from '@/features/public-website/sections/ServicesSection';
+import { TrustPillarsSection } from '@/features/public-website/sections/TrustPillarsSection';
+
+export function LandingPage() {
+  const [preselectedService, setPreselectedService] = useState<string | null>(
+    null,
+  );
+  const [preselectedPlan, setPreselectedPlan] = useState<string | null>(null);
+
+  const jumpToInquiry = () => {
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleSelectServiceCategory = (categoryTitle: string) => {
+    setPreselectedService(categoryTitle);
+    jumpToInquiry();
+  };
+
+  const handleSelectPlan = (planName: string) => {
+    setPreselectedPlan(planName);
+    jumpToInquiry();
+  };
+
+  return (
+    <>
+      <HeroSection />
+      <TrustPillarsSection />
+      <ServicesSection onSelectServiceCategory={handleSelectServiceCategory} />
+      <HowItWorksSection />
+      <PlansSection onSelectPlan={handleSelectPlan} />
+      <ClientJourneySection />
+      <FaqSection />
+      <InquiryContactSection
+        preselectedService={preselectedService}
+        preselectedPlan={preselectedPlan}
+      />
+    </>
+  );
+}
