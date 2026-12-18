@@ -1,0 +1,92 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+
+type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'ghost';
+type ButtonSize = 'sm' | 'md' | 'lg';
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary:
+    'bg-[#10222E] text-[#FAF7F2] border border-[#10222E] hover:bg-[#193446] hover:shadow-md active:scale-[0.99] shadow-sm',
+  secondary:
+    'bg-[#FDFBF7]/90 text-[#10222E] border border-[#C8BCA5] hover:border-[#10222E] hover:bg-[#F3EDE3] active:scale-[0.99]',
+  accent:
+    'bg-[#1F5E5B] text-[#FAF7F2] border border-[#1F5E5B] hover:bg-[#164644] hover:shadow-md active:scale-[0.99] shadow-sm',
+  ghost:
+    'bg-transparent text-[#10222E] border border-transparent hover:bg-[#F3EDE3]',
+};
+
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  sm: 'px-4 py-2 text-xs tracking-wide',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-7 py-3.5 text-sm md:text-[0.95rem]',
+};
+
+const BASE_CLASSES =
+  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5E5B] disabled:opacity-50 disabled:cursor-not-allowed';
+
+type BaseProps = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+  children: ReactNode;
+};
+
+type NativeButtonProps = BaseProps &
+  ButtonHTMLAttributes<HTMLButtonElement> & {
+    href?: undefined;
+    to?: undefined;
+  };
+
+type AnchorButtonProps = BaseProps & {
+  href: string;
+  to?: undefined;
+  onClick?: () => void;
+};
+
+type RouterButtonProps = BaseProps & {
+  to: string;
+  href?: undefined;
+  onClick?: () => void;
+};
+
+export type ButtonProps = NativeButtonProps | AnchorButtonProps | RouterButtonProps;
+
+export function Button(props: ButtonProps) {
+  const { variant = 'primary', size = 'md', className = '', children } = props;
+  const classes = `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`;
+
+  if ('to' in props && props.to !== undefined) {
+    return (
+      <Link to={props.to} onClick={props.onClick} className={classes}>
+        {children}
+      </Link>
+    );
+  }
+
+  if ('href' in props && props.href !== undefined) {
+    return (
+      <a href={props.href} onClick={props.onClick} className={classes}>
+        {children}
+      </a>
+    );
+  }
+
+  const {
+    variant: btnVariant,
+    size: btnSize,
+    className: btnClassName,
+    children: btnChildren,
+    type = 'button',
+    ...rest
+  } = props;
+  void btnVariant;
+  void btnSize;
+  void btnClassName;
+  void btnChildren;
+
+  return (
+    <button type={type} className={classes} {...rest}>
+      {children}
+    </button>
+  );
+}
