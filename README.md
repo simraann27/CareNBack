@@ -20,21 +20,6 @@
 - `docs/` – Product, architecture, database, API, and workflow documentation
 - `.github/workflows/` – CI/CD automation pipelines
 
-## Documentation Index
-
-| Document | Purpose |
-| :--- | :--- |
-| [Project Overview](docs/PROJECT_OVERVIEW.md) | Product purpose, scope, and target users |
-| [Business Requirements](docs/BUSINESS_REQUIREMENTS.md) | Confirmed account types, vendor categories, and core workflow |
-| [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md) | Planned build phases and task sequence |
-| [System Architecture](docs/SYSTEM_ARCHITECTURE.md) | Frontend, backend, and database boundaries |
-| [Database Design](docs/DATABASE_DESIGN.md) | Draft entity model and relationships |
-| [API Documentation](docs/API_DOCUMENTATION.md) | Proposed server-side module surface |
-| [Role Permissions](docs/ROLE_PERMISSIONS.md) | Access control matrix across roles |
-| [Git Workflow](docs/GIT_WORKFLOW.md) | Branching, commits, and PR standards |
-| [Testing Strategy](docs/TESTING_STRATEGY.md) | Lint, type-check, unit, integration, and E2E gates |
-| [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) | Target environments and release pipeline |
-
 ## Quick Links
 
 - [Frontend Guide](frontend/README.md)
