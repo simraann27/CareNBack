@@ -1,8 +1,6 @@
 # Care & Back
 
-**Care & Back – Private Medical Travel Concierge** is a medical tourism and concierge platform for US-based patients seeking healthcare and related travel services in India (initial launch: **Delhi NCR**).
-
-> **Project Status:** Architecture and documentation phase only. Application source code, packages, and database schemas have not been implemented yet.
+**Care & Back – Private Medical Travel Concierge** is a medical tourism and concierge platform for US-based patients seeking healthcare and related travel services in India 
 
 ## Planned Tech Stack
 
