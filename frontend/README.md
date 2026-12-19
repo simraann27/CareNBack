@@ -1,6 +1,6 @@
 # Frontend (`frontend/`)
 
-Responsive web application for **Care & Back** built with React, TypeScript, Vite, and Tailwind CSS. Supports desktop, tablet, and mobile browsers (Phase 1 excludes a native mobile app).
+Responsive web application for **Care & Back** built with React, TypeScript, Vite, and Tailwind CSS. Supports desktop, tablet, and mobile browsers 
 
 ## Directory Responsibilities
 
@@ -22,4 +22,3 @@ Responsive web application for **Care & Back** built with React, TypeScript, Vit
 - `src/types/` – Shared frontend TypeScript interfaces and view models
 - `src/utils/` – Formatting, date/timezone, currency, and validation helpers
 
-> **Status:** Folder scaffold only; no React components or Vite packages installed yet.

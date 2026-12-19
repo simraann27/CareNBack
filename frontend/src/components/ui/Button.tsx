@@ -6,13 +6,13 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#10222E] text-[#FAF7F2] border border-[#10222E] hover:bg-[#193446] hover:shadow-md active:scale-[0.99] shadow-sm',
+    'bg-[#10222E] text-[#FAF7F2] border border-[#10222E] hover:bg-[#1B384B] hover:shadow-md active:scale-[0.99] shadow-sm dark:bg-[#E7DEC9] dark:text-[#0B151D] dark:border-[#E7DEC9] dark:hover:bg-[#FAF7F2]',
   secondary:
-    'bg-[#FDFBF7]/90 text-[#10222E] border border-[#C8BCA5] hover:border-[#10222E] hover:bg-[#F3EDE3] active:scale-[0.99]',
+    'bg-[#FDFBF7]/85 text-[#10222E] border border-[#D4C8B4] hover:border-[#10222E] hover:bg-[#F3EDE3] active:scale-[0.99] shadow-xs dark:bg-[#162837]/85 dark:text-[#F4EFE6] dark:border-white/15 dark:hover:border-[#D4B275]/60 dark:hover:bg-[#1C3244]',
   accent:
-    'bg-[#1F5E5B] text-[#FAF7F2] border border-[#1F5E5B] hover:bg-[#164644] hover:shadow-md active:scale-[0.99] shadow-sm',
+    'bg-[#1F5E5B] text-[#FAF7F2] border border-[#1F5E5B] hover:bg-[#164644] hover:shadow-md active:scale-[0.99] shadow-sm dark:bg-[#31857F] dark:border-[#31857F] dark:hover:bg-[#3C9B94]',
   ghost:
-    'bg-transparent text-[#10222E] border border-transparent hover:bg-[#F3EDE3]',
+    'bg-transparent text-[#10222E] border border-transparent hover:bg-[#F3EDE3] dark:text-[#F4EFE6] dark:hover:bg-white/10',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -22,7 +22,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5E5B] disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5E5B] dark:focus-visible:outline-[#4CA9A3] disabled:opacity-50 disabled:cursor-not-allowed';
 
 type BaseProps = {
   variant?: ButtonVariant;

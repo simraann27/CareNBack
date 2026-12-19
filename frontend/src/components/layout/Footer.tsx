@@ -26,7 +26,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-[#1D3140] bg-[#0E1C26] text-[#E6ECEF]">
+    <footer className="bg-[#0E1C26] text-[#E6ECEF] dark:bg-[#070F16]">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Brand column */}
@@ -48,7 +48,7 @@ export function Footer() {
 
           {/* Quick links */}
           <div className="sm:col-span-1 lg:col-span-2">
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#C4A267]">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#D4B275]">
               Quick Links
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -71,7 +71,7 @@ export function Footer() {
 
           {/* Medical coordination */}
           <div className="sm:col-span-1 lg:col-span-2">
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#C4A267]">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#D4B275]">
               Medical Support
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -103,7 +103,7 @@ export function Footer() {
 
           {/* Travel support */}
           <div className="sm:col-span-1 lg:col-span-2">
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#C4A267]">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#D4B275]">
               Travel Support
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -126,20 +126,20 @@ export function Footer() {
 
           {/* Contact details */}
           <div className="sm:col-span-1 lg:col-span-2">
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#C4A267]">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#D4B275]">
               Contact (Placeholder)
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-[#CBD5DC]">
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C4A267]" aria-hidden="true" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
                 <span>concierge@careandback.example</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#C4A267]" aria-hidden="true" />
+                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
                 <span>WhatsApp: +1 (555) 010-0000</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C4A267]" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
                 <span>Delhi NCR, India (Launch Market)</span>
               </li>
             </ul>
@@ -147,7 +147,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#1D3140] pt-8 text-xs text-[#9AAAB5] sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#9AAAB5] sm:flex-row sm:items-center">
           <p>&copy; {new Date().getFullYear()} Care &amp; Back. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
             <Link to="/privacy" className="transition-colors hover:text-[#FAF7F2]">
