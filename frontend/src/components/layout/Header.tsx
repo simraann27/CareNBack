@@ -4,6 +4,8 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandMark } from '@/components/common/BrandMark';
 import { Button } from '@/components/ui/Button';
+import { SignOutButton } from '@/features/auth/components/SignOutButton';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PRIMARY_NAV_ITEMS } from '@/features/public-website/data/navigation';
 import { EDITORIAL_EASE } from '@/lib/motion';
 import { useTheme } from '@/hooks/useTheme';
@@ -13,6 +15,7 @@ export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { session } = useAuth();
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -125,12 +128,24 @@ export function Header() {
             )}
           </button>
 
-          <Link
-            to="/sign-in"
-            className="rounded-xl px-3 py-2 text-sm font-medium text-[#10222E]/85 transition-colors hover:bg-[#EFE7D9]/70 hover:text-[#10222E] dark:text-[#E7E0D4]/85 dark:hover:bg-white/10 dark:hover:text-[#F4EFE6]"
-          >
-            Sign In
-          </Link>
+          {session ? (
+            <>
+              <Link
+                to="/portal"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-[#10222E]/85 transition-colors hover:bg-[#EFE7D9]/70 hover:text-[#10222E] dark:text-[#E7E0D4]/85 dark:hover:bg-white/10 dark:hover:text-[#F4EFE6]"
+              >
+                My account
+              </Link>
+              <SignOutButton className="rounded-xl px-3 py-2 text-sm font-medium text-[#10222E]/85 hover:bg-[#EFE7D9]/70 dark:text-[#E7E0D4]/85 dark:hover:bg-white/10" />
+            </>
+          ) : (
+            <Link
+              to="/sign-in"
+              className="rounded-xl px-3 py-2 text-sm font-medium text-[#10222E]/85 transition-colors hover:bg-[#EFE7D9]/70 hover:text-[#10222E] dark:text-[#E7E0D4]/85 dark:hover:bg-white/10 dark:hover:text-[#F4EFE6]"
+            >
+              Sign In
+            </Link>
+          )}
           <Button
             variant="primary"
             size="sm"
@@ -217,12 +232,24 @@ export function Header() {
                   </a>
                 ),
               )}
-              <Link
-                to="/sign-in"
-                className="rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
-              >
-                Sign In
-              </Link>
+              {session ? (
+                <>
+                  <Link
+                    to="/portal"
+                    className="rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
+                  >
+                    My account
+                  </Link>
+                  <SignOutButton className="w-full rounded-xl px-3 py-2.5 text-left text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10" />
+                </>
+              ) : (
+                <Link
+                  to="/sign-in"
+                  className="rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
+                >
+                  Sign In
+                </Link>
+              )}
             </nav>
 
             <div className="mt-4 pt-2">
