@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import {
   CalendarDays,
   CircleHelp,
@@ -12,16 +13,17 @@ import {
 import brandIcon from '@/assets/images/care-and-back-icon.webp';
 import { SignOutButton } from '@/features/auth/components/SignOutButton';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { ClientProfileRecord } from '@/features/clients/types';
 
 export const CLIENT_PORTAL_NAV = [
-  { label: 'Overview', id: 'overview', icon: House },
-  { label: 'My Journey', id: 'journey', icon: Map },
-  { label: 'Services', id: 'services', icon: HeartPulse },
-  { label: 'Bookings', id: 'bookings', icon: CalendarDays },
-  { label: 'Documents', id: 'documents', icon: FileText },
-  { label: 'Payments', id: 'payments', icon: CreditCard },
-  { label: 'Profile', id: 'profile', icon: UserRound },
-  { label: 'Support', id: 'support', icon: CircleHelp },
+  { label: 'Overview', to: '/portal/client', icon: House, end: true },
+  { label: 'My Journey', to: '/portal/client/journey', icon: Map, end: false },
+  { label: 'Services', to: '/portal/client/services', icon: HeartPulse, end: false },
+  { label: 'Bookings', to: '/portal/client/bookings', icon: CalendarDays, end: false },
+  { label: 'Documents', to: '/portal/client/documents', icon: FileText, end: false },
+  { label: 'Payments', to: '/portal/client/payments', icon: CreditCard, end: false },
+  { label: 'Profile', to: '/portal/client/profile', icon: UserRound, end: false },
+  { label: 'Support', to: '/portal/client/support', icon: CircleHelp, end: false },
 ] as const;
 
 export function ClientPortalBrand() {
@@ -49,20 +51,24 @@ export function ClientPortalBrand() {
 }
 
 type ClientDashboardSidebarProps = {
-  activeSection: string;
-  onSelectSection: (sectionId: string) => void;
+  profile: ClientProfileRecord | null;
+  onNavigate?: () => void;
   showHeader?: boolean;
 };
 
 export function ClientDashboardSidebar({
-  activeSection,
-  onSelectSection,
+  profile,
+  onNavigate,
   showHeader = true,
 }: ClientDashboardSidebarProps) {
   const { session } = useAuth();
-  const rawName = session?.user.user_metadata?.full_name;
+  const profileName = profile?.full_name?.trim();
+  const metadataName = session?.user.user_metadata?.full_name;
   const displayName =
-    typeof rawName === 'string' && rawName.trim() ? rawName.trim() : 'Client Account';
+    profileName ||
+    (typeof metadataName === 'string' && metadataName.trim()
+      ? metadataName.trim()
+      : 'Client Account');
   const email = session?.user.email ?? '';
 
   return (
@@ -82,26 +88,25 @@ export function ClientDashboardSidebar({
             Navigation
           </p>
           <ul className="space-y-1">
-            {CLIENT_PORTAL_NAV.map(({ label, id, icon: Icon }) => {
-              const isActive = activeSection === id;
-              return (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    onClick={() => onSelectSection(id)}
-                    className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5E5B] ${
+            {CLIENT_PORTAL_NAV.map(({ label, to, icon: Icon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    `flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5E5B] ${
                       isActive
                         ? 'bg-[#10222E] font-medium text-[#FAF7F2] dark:bg-[#E7DEC9] dark:text-[#0B151D]'
                         : 'text-[#4A5A65] hover:bg-[#F3EDE3] hover:text-[#10222E] dark:text-[#B7C3C8] dark:hover:bg-white/10 dark:hover:text-[#F4EFE6]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{label}</span>
-                  </a>
-                </li>
-              );
-            })}
+                    }`
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

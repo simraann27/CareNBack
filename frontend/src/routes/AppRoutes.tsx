@@ -13,8 +13,16 @@ const UnassignedRolePage = lazy(() => import('@/features/auth/pages/PortalPages'
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+
 const ClientPortalLayout = lazy(() => import('@/features/clients/layouts/ClientPortalLayout').then((m) => ({ default: m.ClientPortalLayout })));
 const ClientDashboardPage = lazy(() => import('@/features/clients/pages/ClientDashboardPage').then((m) => ({ default: m.ClientDashboardPage })));
+const ClientJourneyPage = lazy(() => import('@/features/clients/pages/ClientJourneyPage').then((m) => ({ default: m.ClientJourneyPage })));
+const ClientServicesPage = lazy(() => import('@/features/clients/pages/ClientServicesPage').then((m) => ({ default: m.ClientServicesPage })));
+const ClientBookingsPage = lazy(() => import('@/features/clients/pages/ClientBookingsPage').then((m) => ({ default: m.ClientBookingsPage })));
+const ClientDocumentsPage = lazy(() => import('@/features/clients/pages/ClientDocumentsPage').then((m) => ({ default: m.ClientDocumentsPage })));
+const ClientPaymentsPage = lazy(() => import('@/features/clients/pages/ClientPaymentsPage').then((m) => ({ default: m.ClientPaymentsPage })));
+const ClientProfilePage = lazy(() => import('@/features/clients/pages/ClientProfilePage').then((m) => ({ default: m.ClientProfilePage })));
+const ClientSupportPage = lazy(() => import('@/features/clients/pages/ClientSupportPage').then((m) => ({ default: m.ClientSupportPage })));
 
 const FutureRoutePage = lazy(() =>
   import('@/features/public-website/pages/FutureRoutePage').then((m) => ({
@@ -45,6 +53,14 @@ export function AppRoutes() {
         }
       >
         <Route index element={<ClientDashboardPage />} />
+        <Route path="journey" element={<ClientJourneyPage />} />
+        <Route path="services" element={<ClientServicesPage />} />
+        <Route path="bookings" element={<ClientBookingsPage />} />
+        <Route path="documents" element={<ClientDocumentsPage />} />
+        <Route path="payments" element={<ClientPaymentsPage />} />
+        <Route path="profile" element={<ClientProfilePage />} />
+        <Route path="support" element={<ClientSupportPage />} />
+        <Route path="*" element={<Navigate to="/portal/client" replace />} />
       </Route>
 
       <Route element={<SiteLayout />}>
