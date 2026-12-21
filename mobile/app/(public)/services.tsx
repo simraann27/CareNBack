@@ -1,19 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BrandHeader } from '@/components/BrandHeader';
 import { Button } from '@/components/Button';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { StatusNotice } from '@/components/StatusNotice';
 import { SurfaceCard } from '@/components/SurfaceCard';
-import { BRAND } from '@/constants/brand';
 import { FONTS, RADII, SPACING } from '@/constants/theme';
+import { BRAND } from '@/constants/brand';
+import { fetchActiveServiceCategories } from '@/features/services/api';
 import { SERVICE_CATEGORIES } from '@/features/services/data';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import type { ServiceCategoryRecord } from '@/types/client';
 
 export default function PublicServicesScreen() {
   const router = useRouter();
   const { colors } = useAppTheme();
   const [selectedId, setSelectedId] = useState<string>('all');
+  const [liveCategories, setLiveCategories] = useState<ServiceCategoryRecord[]>([]);
+  const [loadingLive, setLoadingLive] = useState(true);
+  const [liveError, setLiveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchActiveServiceCategories()
+      .then((rows) => {
+        if (active) setLiveCategories(rows);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLiveError(
+            error instanceof Error
+              ? error.message
+              : 'Unable to load published service categories.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingLive(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const visibleCategories =
     selectedId === 'all'
@@ -94,6 +124,34 @@ export default function PublicServicesScreen() {
           );
         })}
       </ScrollView>
+
+      {loadingLive ? (
+        <View style={styles.liveLoading}>
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={[styles.liveText, { color: colors.textMuted }]}>
+            Syncing active service categories…
+          </Text>
+        </View>
+      ) : null}
+
+      {liveError ? <StatusNotice kind="warning" message={liveError} /> : null}
+
+      {!loadingLive && liveCategories.length > 0 ? (
+        <SurfaceCard tone="sage">
+          <Text style={[styles.codeLabel, { color: colors.primary }]}>
+            LIVE PUBLISHED CATEGORIES
+          </Text>
+          {liveCategories.map((cat) => (
+            <View key={cat.id} style={styles.bulletRow}>
+              <Text style={[styles.bulletDot, { color: colors.primary }]}>•</Text>
+              <Text style={[styles.bulletText, { color: colors.text }]}>
+                {cat.name}
+                {cat.description ? ` — ${cat.description}` : ''}
+              </Text>
+            </View>
+          ))}
+        </SurfaceCard>
+      ) : null}
 
       <View style={styles.cards}>
         {visibleCategories.map((category) => (
@@ -204,5 +262,13 @@ const styles = StyleSheet.create({
   noticeText: {
     fontSize: 12,
     lineHeight: 18,
+  },
+  liveLoading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  liveText: {
+    fontSize: 12,
   },
 });

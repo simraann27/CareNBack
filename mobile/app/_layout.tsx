@@ -20,6 +20,7 @@ function RootNavigator() {
         <Stack.Screen name="(public)" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(client)" />
+        <Stack.Screen name="auth/callback" />
       </Stack>
     </>
   );

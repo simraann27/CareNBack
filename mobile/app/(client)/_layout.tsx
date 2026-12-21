@@ -6,16 +6,19 @@ import { ScreenContainer } from '@/components/ScreenContainer';
 import { StatusNotice } from '@/components/StatusNotice';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useAuth } from '@/hooks/useAuth';
+import { resolveHighestRole } from '@/types/auth';
 
 export default function ClientPortalLayout() {
   const { colors } = useAppTheme();
   const {
     session,
     sessionLoading,
+    profileState,
+    profileError,
     roles,
     roleState,
     roleError,
-    refreshRoles,
+    refreshAccount,
     signOut,
   } = useAuth();
 
@@ -36,29 +39,38 @@ export default function ClientPortalLayout() {
     return <Redirect href="/(auth)/sign-in" />;
   }
 
-  if (roleState === 'idle' || roleState === 'loading') {
+  if (
+    profileState === 'idle' ||
+    profileState === 'loading' ||
+    roleState === 'idle' ||
+    roleState === 'loading'
+  ) {
     return (
       <ScreenContainer scrollable={false}>
         <View style={styles.center}>
           <ActivityIndicator size="small" color={colors.primary} />
           <Text style={[styles.statusText, { color: colors.textMuted }]}>
-            Checking client portal permissions…
+            Verifying your profile and permissions…
           </Text>
         </View>
       </ScreenContainer>
     );
   }
 
-  if (roleState === 'error') {
+  if (profileState === 'error' || roleState === 'error') {
     return (
       <ScreenContainer scrollable={false}>
         <View style={styles.guardBox}>
           <StatusNotice
             kind="error"
             title="Could not verify account permissions"
-            message={roleError ?? 'Please retry checking your client role.'}
+            message={
+              profileError ??
+              roleError ??
+              'Please retry checking your profile and client role.'
+            }
           />
-          <Button label="Retry" onPress={refreshRoles} />
+          <Button label="Retry" onPress={refreshAccount} />
           <Button
             label="Sign Out"
             variant="outline"
@@ -69,6 +81,31 @@ export default function ClientPortalLayout() {
     );
   }
 
+  if (profileState === 'missing') {
+    return (
+      <ScreenContainer scrollable={false}>
+        <View style={styles.guardBox}>
+          <StatusNotice
+            kind="error"
+            title="Account profile missing"
+            message="Your profile record is missing. Client portal access cannot be granted."
+          />
+          <Button label="Retry" onPress={refreshAccount} />
+          <Button
+            label="Sign Out"
+            variant="outline"
+            onPress={() => void signOut()}
+          />
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  const highestRole = resolveHighestRole(roles);
+  if (highestRole === 'provider' || highestRole === 'agency_admin') {
+    return <Redirect href="/(auth)/portal-unavailable" />;
+  }
+
   if (!roles.includes('client')) {
     return (
       <ScreenContainer scrollable={false}>
@@ -76,8 +113,9 @@ export default function ClientPortalLayout() {
           <StatusNotice
             kind="error"
             title="Client access required"
-            message="Your account does not have the client role needed to access the client portal."
+            message="Your account does not have an active client role for this portal."
           />
+          <Button label="Retry" onPress={refreshAccount} />
           <Button
             label="Sign Out"
             variant="outline"

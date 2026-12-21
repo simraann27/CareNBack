@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { BrandHeader } from '@/components/BrandHeader';
@@ -8,20 +8,67 @@ import { StatusNotice } from '@/components/StatusNotice';
 import { SurfaceCard } from '@/components/SurfaceCard';
 import { TextField } from '@/components/TextField';
 import { FONTS, SPACING } from '@/constants/theme';
-import { signInWithEmail, signInWithGoogleMobile } from '@/features/authentication/api';
-import { authErrorMessage, validateEmail } from '@/features/authentication/validation';
+import {
+  resendSignupVerification,
+  signInWithEmail,
+  signInWithGoogleMobile,
+} from '@/features/authentication/api';
+import {
+  authErrorMessage,
+  validateEmail,
+} from '@/features/authentication/validation';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useAuth } from '@/hooks/useAuth';
+import { resolveMobilePortalRoute } from '@/types/auth';
 
 export default function SignInScreen() {
   const router = useRouter();
   const { colors } = useAppTheme();
-  const { isConfigured, session, roleState, roles, signOut } = useAuth();
+  const {
+    isConfigured,
+    session,
+    sessionLoading,
+    isPasswordRecovery,
+    profileState,
+    profileError,
+    roles,
+    roleState,
+    roleError,
+    refreshAccount,
+    signOut,
+  } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState<'email' | 'google' | null>(null);
+  const [busy, setBusy] = useState<'email' | 'google' | 'resend' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [emailUnverified, setEmailUnverified] = useState(false);
+  const hasRedirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (hasRedirectedRef.current || sessionLoading || !session) return;
+    if (isPasswordRecovery) {
+      hasRedirectedRef.current = true;
+      router.replace('/(auth)/reset-password');
+      return;
+    }
+    if (profileState !== 'ready' || roleState !== 'ready') return;
+
+    const destination = resolveMobilePortalRoute(roles);
+    if (!destination) return;
+
+    hasRedirectedRef.current = true;
+    router.replace(destination);
+  }, [
+    sessionLoading,
+    session,
+    isPasswordRecovery,
+    profileState,
+    roleState,
+    roles,
+    router,
+  ]);
 
   async function handleEmailSignIn() {
     const emailIssue = validateEmail(email);
@@ -35,10 +82,35 @@ export default function SignInScreen() {
     }
 
     setError(null);
+    setNotice(null);
+    setEmailUnverified(false);
     setBusy('email');
     try {
       const { error: authError } = await signInWithEmail(email, password);
       if (authError) throw authError;
+    } catch (requestError) {
+      const message = authErrorMessage(requestError);
+      setError(message);
+      setEmailUnverified(message.toLowerCase().includes('not verified'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleResendVerification() {
+    const emailIssue = validateEmail(email);
+    if (emailIssue) {
+      setError(emailIssue);
+      return;
+    }
+
+    setError(null);
+    setNotice(null);
+    setBusy('resend');
+    try {
+      const { error: resendError } = await resendSignupVerification(email);
+      if (resendError) throw resendError;
+      setNotice('If this account requires verification, check your inbox for a new verification link.');
     } catch (requestError) {
       setError(authErrorMessage(requestError));
     } finally {
@@ -48,12 +120,11 @@ export default function SignInScreen() {
 
   async function handleGoogleSignIn() {
     setError(null);
+    setNotice(null);
+    setEmailUnverified(false);
     setBusy('google');
     try {
-      const { cancelled } = await signInWithGoogleMobile();
-      if (cancelled) {
-        setBusy(null);
-      }
+      await signInWithGoogleMobile();
     } catch (requestError) {
       setError(authErrorMessage(requestError));
     } finally {
@@ -61,8 +132,14 @@ export default function SignInScreen() {
     }
   }
 
-  const missingClientRole =
-    Boolean(session) && roleState === 'ready' && !roles.includes('client');
+  const missingProfile = Boolean(session) && profileState === 'missing';
+  const missingRole =
+    Boolean(session) &&
+    profileState === 'ready' &&
+    roleState === 'ready' &&
+    !roles.length;
+  const accountLookupError =
+    Boolean(session) && (profileState === 'error' || roleState === 'error');
 
   return (
     <ScreenContainer scrollable keyboardAware>
@@ -90,15 +167,35 @@ export default function SignInScreen() {
         />
       ) : null}
 
-      {missingClientRole ? (
+      {missingProfile ? (
         <StatusNotice
           kind="error"
-          title="Client portal access unavailable"
-          message="This account is signed in, but does not carry the client role required for the mobile client portal."
+          title="Account profile missing"
+          message="Your authentication session succeeded, but your profile record is missing. Portal access cannot be granted."
+        />
+      ) : null}
+
+      {missingRole ? (
+        <StatusNotice
+          kind="error"
+          title="Application role missing"
+          message="Your account does not have an assigned application role yet. Portal access is unavailable."
+        />
+      ) : null}
+
+      {accountLookupError ? (
+        <StatusNotice
+          kind="error"
+          message={
+            profileError ??
+            roleError ??
+            'Could not verify your account profile and role.'
+          }
         />
       ) : null}
 
       {error ? <StatusNotice kind="error" message={error} /> : null}
+      {notice ? <StatusNotice kind="success" message={notice} /> : null}
 
       <SurfaceCard tone="paper">
         <TextField
@@ -136,6 +233,16 @@ export default function SignInScreen() {
           onPress={handleEmailSignIn}
         />
 
+        {emailUnverified ? (
+          <Button
+            label="Resend Verification Email"
+            variant="secondary"
+            loading={busy === 'resend'}
+            disabled={!isConfigured || busy !== null}
+            onPress={handleResendVerification}
+          />
+        ) : null}
+
         <Button
           label="Continue with Google"
           variant="outline"
@@ -144,12 +251,19 @@ export default function SignInScreen() {
           onPress={handleGoogleSignIn}
         />
 
-        {missingClientRole ? (
-          <Button
-            label="Sign Out Current Account"
-            variant="secondary"
-            onPress={() => void signOut()}
-          />
+        {missingProfile || missingRole || accountLookupError ? (
+          <View style={styles.recoveryActions}>
+            <Button
+              label="Retry Account Check"
+              variant="secondary"
+              onPress={refreshAccount}
+            />
+            <Button
+              label="Sign Out Current Account"
+              variant="outline"
+              onPress={() => void signOut()}
+            />
+          </View>
         ) : null}
       </SurfaceCard>
 
@@ -190,6 +304,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     alignSelf: 'flex-end',
     marginBottom: 4,
+  },
+  recoveryActions: {
+    gap: 10,
+    marginTop: 4,
   },
   footer: {
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { BrandHeader } from '@/components/BrandHeader';
@@ -8,7 +8,10 @@ import { StatusNotice } from '@/components/StatusNotice';
 import { SurfaceCard } from '@/components/SurfaceCard';
 import { TextField } from '@/components/TextField';
 import { FONTS, SPACING } from '@/constants/theme';
-import { registerClient } from '@/features/authentication/api';
+import {
+  registerClient,
+  resendSignupVerification,
+} from '@/features/authentication/api';
 import {
   authErrorMessage,
   MIN_PASSWORD_LENGTH,
@@ -16,11 +19,19 @@ import {
 } from '@/features/authentication/validation';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useAuth } from '@/hooks/useAuth';
+import { resolveMobilePortalRoute } from '@/types/auth';
 
 export default function RegisterScreen() {
   const router = useRouter();
   const { colors } = useAppTheme();
-  const { isConfigured } = useAuth();
+  const {
+    isConfigured,
+    session,
+    sessionLoading,
+    profileState,
+    roles,
+    roleState,
+  } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -28,9 +39,29 @@ export default function RegisterScreen() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'register' | 'resend' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [verificationSent, setVerificationSent] = useState(false);
+  const [resentMessage, setResentMessage] = useState<string | null>(null);
+  const hasRedirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      hasRedirectedRef.current ||
+      sessionLoading ||
+      !session ||
+      profileState !== 'ready' ||
+      roleState !== 'ready'
+    ) {
+      return;
+    }
+
+    const destination = resolveMobilePortalRoute(roles);
+    if (!destination) return;
+
+    hasRedirectedRef.current = true;
+    router.replace(destination);
+  }, [sessionLoading, session, profileState, roleState, roles, router]);
 
   async function handleRegister() {
     const issue = validateRegistrationInput({
@@ -48,7 +79,8 @@ export default function RegisterScreen() {
 
     setError(null);
     setVerificationSent(false);
-    setBusy(true);
+    setResentMessage(null);
+    setBusy('register');
     try {
       const { data, error: authError } = await registerClient({
         fullName,
@@ -59,15 +91,28 @@ export default function RegisterScreen() {
       });
       if (authError) throw authError;
 
-      if (data.session) {
-        router.replace('/(client)');
-      } else {
+      if (!data.session) {
         setVerificationSent(true);
       }
     } catch (requestError) {
       setError(authErrorMessage(requestError));
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+
+  async function handleResendVerification() {
+    setError(null);
+    setResentMessage(null);
+    setBusy('resend');
+    try {
+      const { error: resendError } = await resendSignupVerification(email);
+      if (resendError) throw resendError;
+      setResentMessage('A new verification email has been requested. Please check your inbox.');
+    } catch (requestError) {
+      setError(authErrorMessage(requestError));
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -101,11 +146,27 @@ export default function RegisterScreen() {
       {error ? <StatusNotice kind="error" message={error} /> : null}
 
       {verificationSent ? (
-        <StatusNotice
-          kind="success"
-          title="Check your email"
-          message="We sent a confirmation link to your email address. Verify your email, then return here to sign in."
-        />
+        <SurfaceCard tone="sage">
+          <StatusNotice
+            kind="success"
+            title="Check your email"
+            message="We sent a confirmation link to your email address. Verify your email, then sign in to access your portal."
+          />
+          {resentMessage ? (
+            <StatusNotice kind="info" message={resentMessage} />
+          ) : null}
+          <Button
+            label="Resend Verification Email"
+            variant="outline"
+            loading={busy === 'resend'}
+            disabled={busy !== null}
+            onPress={handleResendVerification}
+          />
+          <Button
+            label="Go to Sign In"
+            onPress={() => router.replace('/(auth)/sign-in')}
+          />
+        </SurfaceCard>
       ) : null}
 
       <SurfaceCard tone="paper">
@@ -115,7 +176,7 @@ export default function RegisterScreen() {
           placeholder="Jordan Taylor"
           value={fullName}
           onChangeText={setFullName}
-          editable={!busy && isConfigured}
+          editable={busy === null && isConfigured}
         />
         <TextField
           label="Email address"
@@ -125,7 +186,7 @@ export default function RegisterScreen() {
           placeholder="you@example.com"
           value={email}
           onChangeText={setEmail}
-          editable={!busy && isConfigured}
+          editable={busy === null && isConfigured}
         />
         <TextField
           label="Country code (ISO 2-letter)"
@@ -134,7 +195,7 @@ export default function RegisterScreen() {
           placeholder="US"
           value={countryCode}
           onChangeText={setCountryCode}
-          editable={!busy && isConfigured}
+          editable={busy === null && isConfigured}
         />
         <TextField
           label="Phone or WhatsApp (optional)"
@@ -142,7 +203,7 @@ export default function RegisterScreen() {
           placeholder="+1 555 234 5678"
           value={phone}
           onChangeText={setPhone}
-          editable={!busy && isConfigured}
+          editable={busy === null && isConfigured}
         />
         <TextField
           label="Password"
@@ -151,7 +212,7 @@ export default function RegisterScreen() {
           helperText={`Use at least ${MIN_PASSWORD_LENGTH} characters including a letter and a number.`}
           value={password}
           onChangeText={setPassword}
-          editable={!busy && isConfigured}
+          editable={busy === null && isConfigured}
         />
         <TextField
           label="Confirm password"
@@ -159,13 +220,13 @@ export default function RegisterScreen() {
           autoCapitalize="none"
           value={confirmation}
           onChangeText={setConfirmation}
-          editable={!busy && isConfigured}
+          editable={busy === null && isConfigured}
         />
 
         <Button
           label="Create Client Account"
-          loading={busy}
-          disabled={!isConfigured || busy}
+          loading={busy === 'register'}
+          disabled={!isConfigured || busy !== null}
           onPress={handleRegister}
         />
       </SurfaceCard>

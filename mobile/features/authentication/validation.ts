@@ -58,7 +58,7 @@ export function authErrorMessage(error: unknown): string {
   const normalized = message.toLowerCase();
 
   if (normalized.includes('email not confirmed')) {
-    return 'Your email is not verified yet. Check your inbox or sign in after confirming your email.';
+    return 'Your email is not verified yet. Check your inbox or request another verification email.';
   }
   if (normalized.includes('invalid login credentials')) {
     return 'The email address or password is incorrect.';
@@ -66,5 +66,17 @@ export function authErrorMessage(error: unknown): string {
   if (normalized.includes('already registered')) {
     return 'An account with this email may already exist. Try signing in or resetting your password.';
   }
-  return message || 'We could not complete that request. Please try again.';
+  if (normalized.includes('same password') || normalized.includes('different from the old password')) {
+    return 'Choose a new password that differs from your previous password.';
+  }
+  if (normalized.includes('expired') || normalized.includes('otp_expired')) {
+    return 'This verification or reset link has expired. Request a new email and try again.';
+  }
+  if (normalized.includes('rate limit') || normalized.includes('too many requests')) {
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
+  if (normalized.includes('network') || normalized.includes('fetch')) {
+    return 'Unable to reach the authentication server. Check your internet connection.';
+  }
+  return 'We could not complete that request. Please try again.';
 }

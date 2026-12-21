@@ -8,6 +8,7 @@ import { BRAND } from '@/constants/brand';
 import { FONTS, RADII, SPACING } from '@/constants/theme';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useAuth } from '@/hooks/useAuth';
+import { resolveMobilePortalRoute } from '@/types/auth';
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -16,17 +17,22 @@ export default function WelcomeScreen() {
     isConfigured,
     session,
     sessionLoading,
+    isPasswordRecovery,
+    profileState,
     roles,
     roleState,
   } = useAuth();
 
-  if (
-    !sessionLoading &&
-    session &&
-    roleState === 'ready' &&
-    roles.includes('client')
-  ) {
-    return <Redirect href="/(client)" />;
+  if (!sessionLoading && session) {
+    if (isPasswordRecovery) {
+      return <Redirect href="/(auth)/reset-password" />;
+    }
+    if (profileState === 'ready' && roleState === 'ready') {
+      const target = resolveMobilePortalRoute(roles);
+      if (target) {
+        return <Redirect href={target} />;
+      }
+    }
   }
 
   return (
@@ -65,7 +71,8 @@ export default function WelcomeScreen() {
           </Text>
         </SurfaceCard>
 
-        {sessionLoading ? (
+        {sessionLoading ||
+        (session && (profileState === 'loading' || roleState === 'loading')) ? (
           <View style={styles.loadingRow}>
             <ActivityIndicator size="small" color={colors.primary} />
             <Text style={[styles.loadingText, { color: colors.textMuted }]}>

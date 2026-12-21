@@ -23,54 +23,72 @@ import type { ClientPortalSnapshot } from '@/types/client';
 export default function ClientOverviewScreen() {
   const router = useRouter();
   const { colors } = useAppTheme();
-  const { session } = useAuth();
+  const { session, profile: authProfile } = useAuth();
   const userId = session?.user.id;
 
   const [snapshot, setSnapshot] = useState<ClientPortalSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(userId));
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadSnapshot = useCallback(
-    async (isRefresh = false) => {
-      if (!userId) return;
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setError(null);
-      try {
-        const result = await fetchClientPortalSnapshot(userId);
-        setSnapshot(result);
-      } catch (loadError) {
-        setError(
-          loadError instanceof Error
-            ? loadError.message
-            : 'Unable to load your account summary.',
-        );
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [userId],
-  );
+  const handleRefresh = useCallback(async () => {
+    if (!userId) return;
+    setRefreshing(true);
+    setError(null);
+    try {
+      const result = await fetchClientPortalSnapshot(userId);
+      setSnapshot(result);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : 'Unable to load your account summary.',
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }, [userId]);
 
   useEffect(() => {
-    void loadSnapshot(false);
-  }, [loadSnapshot]);
+    if (!userId) return;
+    let active = true;
+    void fetchClientPortalSnapshot(userId)
+      .then((result) => {
+        if (active) {
+          setSnapshot(result);
+          setError(null);
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (active) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Unable to load your account summary.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  const activeProfile = snapshot?.profile ?? authProfile;
   const displayName =
-    snapshot?.profile?.full_name?.trim() ||
-    (typeof session?.user.user_metadata?.full_name === 'string'
-      ? session.user.user_metadata.full_name.trim()
-      : '') ||
+    activeProfile?.full_name?.trim() ||
     session?.user.email ||
     'Client';
 
   const profileComplete = Boolean(
-    snapshot?.profile?.full_name && snapshot?.profile?.country_code,
+    activeProfile?.full_name && activeProfile?.country_code,
+  );
+  const detailsComplete = Boolean(
+    snapshot?.details?.care_recipient ||
+      snapshot?.details?.country_of_residence,
   );
 
   return (
@@ -84,7 +102,7 @@ export default function ClientOverviewScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => void loadSnapshot(true)}
+            onRefresh={() => void handleRefresh()}
             tintColor={colors.primary}
           />
         }
@@ -104,9 +122,9 @@ export default function ClientOverviewScreen() {
             Welcome, {displayName}
           </Text>
           <Text style={[styles.welcomeCopy, { color: colors.textMuted }]}>
-            Track your medical travel coordination, review active service
-            categories, and keep your contact details ready for your Care & Back
-            concierge.
+            Manage your personal, patient, and travel preferences, monitor
+            coordination readiness, and keep documents organized for your Care
+            & Back concierge.
           </Text>
         </SurfaceCard>
 
@@ -126,7 +144,7 @@ export default function ClientOverviewScreen() {
             <View style={styles.metricsRow}>
               <SurfaceCard tone="sage" style={styles.metricCard}>
                 <Text style={[styles.metricLabel, { color: colors.textMuted }]}>
-                  Profile Status
+                  Profile Readiness
                 </Text>
                 <Text
                   style={[
@@ -134,7 +152,11 @@ export default function ClientOverviewScreen() {
                     { color: colors.text, fontFamily: FONTS.serif },
                   ]}
                 >
-                  {profileComplete ? 'Ready' : 'Needs Details'}
+                  {profileComplete && detailsComplete
+                    ? 'Complete'
+                    : profileComplete
+                      ? 'Basic Ready'
+                      : 'Needs Details'}
                 </Text>
               </SurfaceCard>
 
@@ -165,7 +187,11 @@ export default function ClientOverviewScreen() {
               icon="calendar-outline"
               title="No confirmed appointments yet"
               description="Doctor consultations, hospital scheduling, and local transport bookings are displayed only after confirmation."
-              actionLabel="Explore Coordination Services"
+              actionLabel={
+                snapshot && snapshot.serviceCategoryCount > 0
+                  ? `Explore ${snapshot.serviceCategoryCount} Active Categories`
+                  : 'Explore Coordination Services'
+              }
               onAction={() => router.push('/(client)/services')}
             />
 
@@ -180,7 +206,7 @@ export default function ClientOverviewScreen() {
               </Text>
               <View style={styles.quickActions}>
                 <Button
-                  label="Review Personal Profile"
+                  label="Update Profile & Travel Preferences"
                   variant="outline"
                   onPress={() => router.push('/(client)/profile')}
                 />
@@ -243,7 +269,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   metricValue: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '700',
   },
   sectionTitle: {

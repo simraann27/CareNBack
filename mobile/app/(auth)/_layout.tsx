@@ -1,19 +1,8 @@
-import { Redirect, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useAuth } from '@/hooks/useAuth';
 
 export default function AuthGroupLayout() {
   const { colors } = useAppTheme();
-  const { session, sessionLoading, roleState, roles } = useAuth();
-
-  if (
-    !sessionLoading &&
-    session &&
-    roleState === 'ready' &&
-    roles.includes('client')
-  ) {
-    return <Redirect href="/(client)" />;
-  }
 
   return (
     <Stack
@@ -25,6 +14,8 @@ export default function AuthGroupLayout() {
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="register" />
       <Stack.Screen name="forgot-password" />
+      <Stack.Screen name="reset-password" />
+      <Stack.Screen name="portal-unavailable" />
     </Stack>
   );
 }

@@ -15,7 +15,10 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
-if (supabase) {
+let appStateListenerRegistered = false;
+
+if (supabase && !appStateListenerRegistered) {
+  appStateListenerRegistered = true;
   AppState.addEventListener('change', (nextState: AppStateStatus) => {
     if (nextState === 'active') {
       void supabase.auth.startAutoRefresh();
