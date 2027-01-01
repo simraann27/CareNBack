@@ -15,9 +15,9 @@ export function SiteLayout() {
     const originals = descriptions.map(tag => tag.content);
     const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
     const previous = ogTitle?.content;
-    document.title = 'Delhi NCR Hospitals | Contacts & Specialties | Care & Back';
+    document.title = 'Hospitals across India | Contacts & Specialties | Care & Back';
     if (ogTitle) ogTitle.content = document.title;
-    for (const tag of descriptions) tag.content = 'Find hospitals in New Delhi and Gurugram by specialty. Get official phone numbers, hospital websites and directions.';
+    for (const tag of descriptions) tag.content = 'Search hospitals across India by city and specialty. Find hospital phone numbers, official websites and directions.';
     return () => {
       document.title = title;
       if (ogTitle && previous) ogTitle.content = previous;

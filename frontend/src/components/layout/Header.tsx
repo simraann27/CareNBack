@@ -212,11 +212,6 @@ export function Header() {
                     className="flex items-center justify-between rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
                   >
                     <span>{item.label}</span>
-                    {item.isFuture ? (
-                      <span className="text-[11px] uppercase tracking-wider text-[#1F5E5B] dark:text-[#4CA9A3]">
-                        Soon
-                      </span>
-                    ) : null}
                   </Link>
                 ) : (
                   <a

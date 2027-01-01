@@ -17,7 +17,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'supported-location',
     question: 'Which location in India do you currently support?',
     answer:
-      'During our initial launch phase, Care & Back exclusively supports care and travel coordination in Delhi NCR (New Delhi, Gurugram, and Noida).',
+      'We coordinate care and travel in Delhi NCR, including New Delhi, Gurugram and Noida. You can also use our hospital directory to contact hospitals in other Indian cities directly.',
   },
   {
     id: 'individual-services',

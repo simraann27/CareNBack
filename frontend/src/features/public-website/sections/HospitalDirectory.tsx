@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, MapPin, Phone, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { findHospitals, hospitals, type Hospital } from '../data/hospitals';
 
-const cities = [...new Set(hospitals.map(h => h.city))];
+const cities = [...new Set(hospitals.map(h => h.city))].sort();
 const services = [...new Set(hospitals.flatMap(h => h.services))].sort();
 const control = 'min-h-12 w-full min-w-0 rounded-xl border border-border bg-paper px-4 text-base dark:border-white/20 dark:bg-[#13222F]';
 const accent = 'text-teal dark:text-[#96DDD8]';
@@ -34,9 +34,9 @@ function HospitalCard({ hospital: h }: { hospital: Hospital }) {
           <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(h.name + ' ' + h.address)}
             {...external} className="inline-flex min-h-11 items-center hover:underline">Directions</a>
         </div>
-        <a className={'text-xs underline underline-offset-4 ' + muted} href={h.source} {...external}>
+        {h.source && <a className={'text-xs underline underline-offset-4 ' + muted} href={h.source} {...external}>
           Official phone source{h.source.includes('.pdf') && ' (PDF)'}
-        </a>
+        </a>}
       </div>
     </article>
   );
@@ -57,13 +57,14 @@ export function HospitalDirectory({ full = false }: { full?: boolean }) {
     <section id="hospitals" aria-labelledby="hospital-title" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <p className={'text-xs font-semibold uppercase tracking-[0.18em] ' + accent}>Hospital directory</p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-        <Heading id="hospital-title" className="font-serif text-4xl font-semibold sm:text-5xl">Hospitals in Delhi NCR</Heading>
+        <Heading id="hospital-title" className="font-serif text-4xl font-semibold sm:text-5xl">Hospitals across India</Heading>
         {!full && <Link to="/hospitals" className={'inline-flex min-h-11 items-center gap-2 font-semibold hover:underline ' + accent}>
           Search hospitals <ArrowRight size={18} aria-hidden />
         </Link>}
       </div>
       <p className={'mt-4 max-w-3xl text-sm leading-relaxed sm:text-base ' + muted}>
-        Contact hospitals directly to check services, fees and appointment availability.
+        Explore hospitals in {cities.length} cities. Contact each hospital directly for fees and appointments.
+        Care &amp; Back provides travel and care coordination in Delhi NCR.
         These public listings do not imply a Care &amp; Back partnership or endorsement.
       </p>
       {full && (

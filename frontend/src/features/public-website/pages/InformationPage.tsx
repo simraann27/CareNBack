@@ -1,25 +1,27 @@
-import { ArrowLeft, Clock } from 'lucide-react';
+import { ArrowLeft, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
-type FutureRoutePageProps = {
+type InformationPageProps = {
+  specialist?: boolean;
   eyebrow: string;
   title: string;
   description: string;
-  phaseNote: string;
+  note: string;
 };
 
-export function FutureRoutePage({
+export function InformationPage({
+  specialist,
   eyebrow,
   title,
   description,
-  phaseNote,
-}: FutureRoutePageProps) {
+  note,
+}: InformationPageProps) {
   return (
     <section className="mx-auto max-w-3xl px-4 py-24 sm:px-6 lg:px-8">
       <div className="card-elevated rounded-2xl p-8 sm:p-12">
         <Badge variant="champagne">
-          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
           {eyebrow}
         </Badge>
         <h1 className="mt-5 font-serif text-4xl font-medium text-[#10222E] dark:text-[#F4EFE6]">
@@ -29,16 +31,16 @@ export function FutureRoutePage({
           {description}
         </p>
         <p className="mt-4 rounded-xl border border-[#E4DCCE] bg-[#F3EDE3]/70 p-4 text-sm leading-relaxed text-[#10222E] dark:border-white/12 dark:bg-[#192C3B] dark:text-[#E7E0D4]">
-          {phaseNote}
+          {note}
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button variant="primary" size="md" to="/">
+          <Button variant="primary" size="md" to={specialist ? "/hospitals" : "/"}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Home</span>
+            <span>{specialist ? 'Browse hospitals' : 'Back to Home'}</span>
           </Button>
-          <Button variant="secondary" size="md" to="/#contact">
-            Submit an Inquiry
+          <Button variant="secondary" size="md" to="/#contact" state={specialist ? { service: 'Medical and Doctor Coordination' } : undefined}>
+            {specialist ? 'Request a specialist' : 'Submit an inquiry'}
           </Button>
         </div>
       </div>

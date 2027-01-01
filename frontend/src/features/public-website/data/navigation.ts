@@ -2,7 +2,7 @@ import type { NavItem } from '@/types/landing';
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '/#top' },
-  { label: 'Doctors', href: '/doctors', isRoute: true, isFuture: true },
+  { label: 'Doctors', href: '/doctors', isRoute: true },
   { label: 'Hospitals', href: '/hospitals', isRoute: true },
   { label: 'Providers', href: '/directory', isRoute: true },
   { label: 'How It Works', href: '/#how-it-works' },
@@ -22,7 +22,7 @@ export const FOOTER_MEDICAL_LINKS = [
   { label: 'Find a service provider', href: '/directory', isRoute: true },
   { label: 'Medical & Doctor Coordination', href: '/#services' },
   { label: 'During & After Treatment', href: '/#services' },
-  { label: 'Doctors Directory (Coming Soon)', href: '/doctors', isRoute: true },
+  { label: 'Find a specialist', href: '/doctors', isRoute: true },
   { label: 'Hospital directory', href: '/hospitals', isRoute: true },
 ];
 

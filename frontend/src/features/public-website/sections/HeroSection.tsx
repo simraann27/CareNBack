@@ -123,7 +123,7 @@ export function HeroSection() {
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1F5E5B] dark:text-[#4CA9A3]">
-                  Launch Region
+                  Concierge coverage
                 </dt>
                 <dd className="mt-1.5 text-sm font-medium text-[#10222E] dark:text-[#F4EFE6]">
                   Delhi NCR, India

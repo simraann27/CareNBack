@@ -27,9 +27,9 @@ const ClientPaymentsPage = lazy(() => import('@/features/clients/pages/ClientPay
 const ClientProfilePage = lazy(() => import('@/features/clients/pages/ClientProfilePage').then((m) => ({ default: m.ClientProfilePage })));
 const ClientSupportPage = lazy(() => import('@/features/clients/pages/ClientSupportPage').then((m) => ({ default: m.ClientSupportPage })));
 
-const FutureRoutePage = lazy(() =>
-  import('@/features/public-website/pages/FutureRoutePage').then((m) => ({
-    default: m.FutureRoutePage,
+const InformationPage = lazy(() =>
+  import('@/features/public-website/pages/InformationPage').then((m) => ({
+    default: m.InformationPage,
   })),
 );
 
@@ -79,11 +79,12 @@ export function AppRoutes() {
           path="/doctors"
           element={
             <Suspense fallback={<RouteFallback />}>
-              <FutureRoutePage
-                eyebrow="Scheduled Future Route"
-                title="Verified Doctors Directory"
-                description="The searchable Delhi NCR specialist directory will list doctors only after credential review and agency approval."
-                phaseNote="Phase 1 currently presents the public landing page and inquiry overview. Provider onboarding and verified public listings will launch in an upcoming development phase."
+              <InformationPage
+                specialist
+                eyebrow="Specialist consultations"
+                title="Find a specialist in Delhi NCR"
+                description="Tell us which specialty you need and when you plan to visit. Our concierge can help you explore doctors and request an appointment."
+                note="Include your preferred city, language and travel dates in your inquiry. The hospital will confirm the consultation fee and available times."
               />
             </Suspense>
           }
@@ -108,11 +109,11 @@ export function AppRoutes() {
           path="/privacy"
           element={
             <Suspense fallback={<RouteFallback />}>
-              <FutureRoutePage
-                eyebrow="Legal Placeholder"
-                title="Privacy Policy"
+              <InformationPage
+                eyebrow="Patient information"
+                title="Your inquiry and privacy"
                 description="Care & Back is committed to protecting client inquiry details and handling health-related travel information with care."
-                phaseNote="Full legal privacy terms and HIPAA-aligned consent disclosures will be published prior to activating online inquiry storage and document uploads."
+                note="When you submit an inquiry, we store your details so our team can contact you about care coordination. Please leave medical reports, passport numbers and payment details out of the inquiry form."
               />
             </Suspense>
           }
@@ -121,11 +122,11 @@ export function AppRoutes() {
           path="/terms"
           element={
             <Suspense fallback={<RouteFallback />}>
-              <FutureRoutePage
-                eyebrow="Legal Placeholder"
-                title="Terms and Conditions"
+              <InformationPage
+                eyebrow="Patient information"
+                title="Service terms"
                 description="Care & Back provides non-clinical medical travel concierge and coordination services."
-                phaseNote="Complete service terms—covering itemized agency fee approvals, third-party clinical billing boundaries, and provider confirmation terms—will be finalized prior to platform launch."
+                note="Our coordination fee is separate from charges for treatment, accommodation and travel. Confirm prices, appointment dates and cancellation terms with each provider before booking."
               />
             </Suspense>
           }

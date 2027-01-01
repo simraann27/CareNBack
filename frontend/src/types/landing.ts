@@ -2,7 +2,6 @@ export type NavItem = {
   label: string;
   href: string;
   isRoute?: boolean;
-  isFuture?: boolean;
 };
 
 export type TrustPillar = {
