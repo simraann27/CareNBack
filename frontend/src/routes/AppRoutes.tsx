@@ -11,6 +11,7 @@ const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswo
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const PortalHomeRedirect = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.PortalHomeRedirect })));
 const VendorWorkspace = lazy(() => import('@/features/providers/VendorWorkspace'));
+const DirectoryPage = lazy(() => import('@/features/directory/DirectoryPage'));
 const UnassignedRolePage = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.UnassignedRolePage })));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
@@ -89,6 +90,7 @@ export function AppRoutes() {
         />
         <Route path="/hospitals" element={<HospitalDirectory full />} />
         <Route element={<Suspense fallback={<RouteFallback />}><Outlet /></Suspense>}>
+          <Route path="/directory/:id?" element={<DirectoryPage />} />
           <Route path="/sign-in" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />

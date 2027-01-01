@@ -10,6 +10,7 @@ import { SERVICE_CATEGORIES } from '@/features/public-website/data/services';
 import type { InquiryFormState } from '@/types/landing';
 
 type InquiryContactSectionProps = {
+  provider?: { id: string; name: string };
   preselectedService: string | null;
   preselectedPlan: string | null;
 };
@@ -31,6 +32,7 @@ const INPUT_CLASS =
   'mt-2 w-full rounded-xl border border-[#D5CBB8] bg-[#FAF7F2]/90 px-3.5 py-2.5 text-sm text-[#10222E] placeholder:text-[#7B8790] transition-colors focus:border-[#1F5E5B] focus:outline-none dark:border-white/15 dark:bg-[#0D1924] dark:text-[#F4EFE6] dark:placeholder:text-[#748796] dark:focus:border-[#4CA9A3]';
 
 export function InquiryContactSection({
+  provider,
   preselectedService,
   preselectedPlan,
 }: InquiryContactSectionProps) {
@@ -94,7 +96,10 @@ export function InquiryContactSection({
     try {
       const { data, error } = await supabase.rpc('submit_care_inquiry', {
         _request: request,
-        _form: form,
+        _form: provider ? {
+          ...form,
+          additionalInfo: providerNote + form.additionalInfo,
+        } : form,
       });
       if (error || !data?.reference) {
         setValidationError(
@@ -112,6 +117,7 @@ export function InquiryContactSection({
     }
   };
 
+  const providerNote = provider ? 'Requested provider · ' + provider.name.slice(0, 120) + ' (' + provider.id + ')\n' : '';
   return (
     <section
       id="contact"
@@ -130,6 +136,9 @@ export function InquiryContactSection({
               description="Share your preferred care category, travel timeframe, and whether you are coordinating for yourself or a family member."
             />
 
+            {provider && <p className="mt-6 rounded-xl border border-current/20 p-4 text-sm [overflow-wrap:anywhere]">
+              Requesting <strong>{provider.name}</strong>. This inquiry goes to Care &amp; Back for coordination and does not confirm a booking.
+            </p>}
             <p className="mt-6 text-sm leading-6">
               Please leave medical records and sensitive diagnostic details out of this form.{' '}
               {session
@@ -397,7 +406,7 @@ export function InquiryContactSection({
                   </label>
                   <textarea
                     id="inquiry-notes"
-                    maxLength={1200}
+                    maxLength={1200 - providerNote.length}
                     rows={4}
                     value={form.additionalInfo}
                     onChange={(e) =>

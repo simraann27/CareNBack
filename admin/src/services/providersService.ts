@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import type { DirectoryDetails } from '../../../shared/serviceDirectory';
 import { parseSupabaseError } from '@/lib/supabaseErrors';
 import type {
   ProviderAffiliationRow,
@@ -12,7 +13,7 @@ import type {
 } from '@/types/database';
 
 export type ProviderEnriched = ProviderProfileRow & {
-  publicProfile: ProviderPublicProfileRow | null;
+  publicProfile: (ProviderPublicProfileRow & DirectoryDetails) | null;
   categoryIds: string[];
   categoryNames: string[];
 };
@@ -69,9 +70,7 @@ export async function listProviders(): Promise<{
   const [pubRes, catRes, linkRes] = await Promise.allSettled([
     supabase
       .from('provider_public_profiles')
-      .select(
-        'provider_profile_id, display_name, description, website_url, is_published, updated_at',
-      ),
+      .select('*'),
     supabase
       .from('service_categories')
       .select('*')
@@ -187,41 +186,48 @@ export async function updateProviderDetails(
 }
 
 export async function upsertProviderPublicProfile(input: {
+  existing: boolean;
+  directory?: DirectoryDetails;
   providerProfileId: string;
   displayName: string;
   description: string | null;
   websiteUrl: string | null;
 }): Promise<void> {
-  const { error } = await supabase.from('provider_public_profiles').upsert(
-    {
-      provider_profile_id: input.providerProfileId,
-      display_name: input.displayName.trim(),
-      description: input.description?.trim() || null,
-      website_url: input.websiteUrl?.trim() || null,
-    },
-    { onConflict: 'provider_profile_id' },
-  );
+  const values = {
+    display_name: input.displayName.trim(),
+    description: input.description?.trim() || null,
+    website_url: input.websiteUrl?.trim() || null,
+    ...input.directory,
+  };
+  // The profile ID is insertable but cannot be updated by an admin.
+  const table = supabase.from('provider_public_profiles');
+  const request = input.existing
+    ? table.update(values).eq('provider_profile_id', input.providerProfileId)
+    : table.insert({ ...values, provider_profile_id: input.providerProfileId });
+  const { error } = await request.select('provider_profile_id').single();
   if (error) throw new Error(parseSupabaseError(error).message);
 }
 
 export async function setProviderCategories(
   providerProfileId: string,
   categoryIds: string[],
+  previous: string[],
 ): Promise<void> {
-  const { error: delErr } = await supabase
-    .from('provider_categories')
-    .delete()
-    .eq('provider_profile_id', providerProfileId);
-  if (delErr) throw new Error(parseSupabaseError(delErr).message);
-
-  if (categoryIds.length > 0) {
+  const added = categoryIds.filter(id => !previous.includes(id));
+  const removed = previous.filter(id => !categoryIds.includes(id));
+  if (added.length) {
     const { error: insErr } = await supabase.from('provider_categories').insert(
-      categoryIds.map((category_id) => ({
+      added.map((category_id) => ({
         provider_profile_id: providerProfileId,
         category_id,
       })),
     );
     if (insErr) throw new Error(parseSupabaseError(insErr).message);
+  }
+  if (removed.length) {
+    const { error } = await supabase.from('provider_categories').delete()
+      .eq('provider_profile_id', providerProfileId).in('category_id', removed);
+    if (error) throw new Error(parseSupabaseError(error).message);
   }
 }
 

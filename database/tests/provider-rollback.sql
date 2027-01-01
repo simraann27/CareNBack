@@ -85,10 +85,27 @@ begin
     perform public.update_provider_phone('87654321');
     perform set_config('request.jwt.claim.sub',reviewer::text,true);
     perform public.set_provider_listing_published(provider,true);
+    update public.provider_public_profiles set directory_service='Visit',directory_city='Delhi',
+      directory_price_cents=150000,directory_currency='INR',directory_phone='+911234567890'
+      where provider_profile_id=provider;
     set local role anon;
-    if not exists(select from public.provider_public_profiles where provider_profile_id=provider)
+    if not exists(select from public.provider_public_profiles where provider_profile_id=provider
+      and directory_price_cents=150000 and directory_phone='+911234567890')
       then raise exception 'Publication failed'; end if;
+    if has_table_privilege('anon','public.provider_profiles','select') or
+       has_table_privilege('anon','public.provider_offerings','select')
+      then raise exception 'Private provider fields exposed'; end if;
     set local role authenticated;
+    update public.provider_profiles set verification_expires_at=current_date-1 where id=provider;
+    set local role anon;
+    if exists(select from public.provider_public_profiles where provider_profile_id=provider)
+      then raise exception 'Expired listing is visible'; end if;
+    set local role authenticated;
+    update public.provider_profiles set verification_expires_at=current_date+30 where id=provider;
+    perform set_config('request.jwt.claim.sub',applicant::text,true);
+    update public.provider_public_profiles set directory_price_cents=0 where provider_profile_id=provider;
+    if found then raise exception 'Vendor changed a public price'; end if;
+    perform set_config('request.jwt.claim.sub',reviewer::text,true);
     perform public.process_provider_application(provider,'suspend');
     perform set_config('request.jwt.claim.sub',applicant::text,true);
     if private.has_role('provider') or private.is_public_provider(provider)

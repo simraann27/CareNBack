@@ -1,4 +1,6 @@
 import { VendorDetails } from '@/components/VendorDetails';
+import { publicWebsite, type DirectoryDetails } from '../../../shared/serviceDirectory';
+import { adminEnv } from '@/lib/env';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -40,7 +42,39 @@ import {
   type ServiceCategoryRow,
 } from '@/types/database';
 
+function DirectoryFields({ value }: { value: DirectoryDetails }) {
+  return (
+    <fieldset className="grid gap-3 rounded-xl border border-current/15 p-4 sm:grid-cols-2">
+      <legend className="px-2 font-semibold">Public directory details</legend>
+      <p className="text-sm sm:col-span-2">Use a business number approved for public calls. Leave prices blank for quote-only services.</p>
+      <label className={FIELD_LABEL_CLASS}>Public city or area
+        <input className={FIELD_INPUT_CLASS} name="directory_city" minLength={2} maxLength={80}
+          defaultValue={value.directory_city ?? ''} />
+      </label>
+      <label className={FIELD_LABEL_CLASS}>Public phone
+        <input className={FIELD_INPUT_CLASS} name="directory_phone" type="tel" pattern="[+][1-9][0-9]{7,14}"
+          title="Include + and country code, without spaces" placeholder="+91…" defaultValue={value.directory_phone ?? ''} />
+      </label>
+      <label className={FIELD_LABEL_CLASS + ' sm:col-span-2'}>Service and unit
+        <input className={FIELD_INPUT_CLASS} name="directory_service" minLength={2} maxLength={100}
+          placeholder="Standard room per night" defaultValue={value.directory_service ?? ''} />
+      </label>
+      <label className={FIELD_LABEL_CLASS}>Starting price
+        <input className={FIELD_INPUT_CLASS} name="directory_price" type="number" min="0" max="999999999.99"
+          step="0.01" defaultValue={value.directory_price_cents == null ? '' : value.directory_price_cents / 100} />
+      </label>
+      <label className={FIELD_LABEL_CLASS}>Currency
+        <select className={FIELD_INPUT_CLASS} name="directory_currency" defaultValue={value.directory_currency ?? 'INR'}>
+          <option>INR</option><option>USD</option>
+        </select>
+      </label>
+    </fieldset>
+  );
+}
+
 export function ProvidersPage() {
+  const directoryOrigin = location.hostname === '127.0.0.1' && location.port === '5212'
+    ? 'http://127.0.0.1:5211' : adminEnv.publicSiteUrl;
   const { session } = useAuth();
   const toast = useToast();
 
@@ -99,7 +133,7 @@ export function ProvidersPage() {
     setEditExpiry(p.verification_expires_at ?? '');
     setEditDisplayName(p.publicProfile?.display_name ?? p.business_name);
     setEditDescription(p.publicProfile?.description ?? '');
-    setEditWebsite(p.publicProfile?.website_url ?? p.website_url ?? '');
+    setEditWebsite(p.publicProfile?.website_url ?? '');
     setEditCatIds(p.categoryIds);
     const detail = await fetchProviderDetail(p.id);
     setDocuments(detail.documents);
@@ -110,9 +144,30 @@ export function ProvidersPage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     if (!selected) return;
-    if (editWebsite.trim() && !editWebsite.trim().startsWith('https://')) {
+    if (editWebsite.trim() && !publicWebsite(editWebsite.trim())) {
       toast.error('Public website URL must start with https://');
       return;
+    }
+    if (!editCatIds.length || !editDisplayName.trim()) {
+      toast.error('Choose a category and enter a public display name.');
+      return;
+    }
+    const form = new FormData(e.currentTarget as HTMLFormElement);
+    const field = (name: string) => String(form.get(name) ?? '').trim();
+    let directory: DirectoryDetails | undefined;
+    if (form.has('directory_city')) {
+      const price = field('directory_price');
+      if (price && !field('directory_service')) {
+        toast.error('Name the service this price covers.');
+        return;
+      }
+      directory = {
+        directory_city: field('directory_city') || null,
+        directory_phone: field('directory_phone') || null,
+        directory_service: field('directory_service') || null,
+        directory_price_cents: price ? Math.round(Number(price) * 100) : null,
+        directory_currency: price ? (field('directory_currency') === 'INR' ? 'INR' : 'USD') : null,
+      };
     }
     setSaving(true);
     try {
@@ -122,7 +177,6 @@ export function ProvidersPage() {
           business_name: editBusiness.trim(),
           contact_phone: editPhone.trim() || null,
           email: editEmail.trim() || null,
-          website_url: editWebsite.trim() || null,
           city_label: editCity.trim() || 'Delhi NCR',
           verification_expires_at: editExpiry || null,
         },
@@ -130,14 +184,17 @@ export function ProvidersPage() {
       );
       if (editDisplayName.trim()) {
         await upsertProviderPublicProfile({
+          existing: Boolean(selected.publicProfile),
+          directory,
           providerProfileId: selected.id,
           displayName: editDisplayName,
           description: editDescription || null,
           websiteUrl: editWebsite || null,
         });
       }
-      await setProviderCategories(selected.id, editCatIds);
+      await setProviderCategories(selected.id, editCatIds, selected.categoryIds);
       toast.success('Provider details saved.');
+      setSelected(null);
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Save failed.');
@@ -314,7 +371,11 @@ export function ProvidersPage() {
             Partner categories ({PROVIDER_CATEGORIES_STANDARD.join(', ')}). Only approved &amp; published listings appear publicly.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {directoryOrigin && <a className={SECONDARY_BTN_CLASS} target="_blank" rel="noopener noreferrer"
+            href={directoryOrigin + '/directory'}>
+            Public directory
+          </a>}
           <button type="button" onClick={() => void load()} className={SECONDARY_BTN_CLASS}>
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Refresh</span>
@@ -451,11 +512,11 @@ export function ProvidersPage() {
                   <input className={FIELD_INPUT_CLASS} value={editDisplayName} onChange={(e) => setEditDisplayName(e.target.value)} />
                 </div>
                 <div>
-                  <label className={FIELD_LABEL_CLASS}>Contact Phone</label>
+                  <label className={FIELD_LABEL_CLASS}>Private contact phone</label>
                   <input className={FIELD_INPUT_CLASS} value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                 </div>
                 <div>
-                  <label className={FIELD_LABEL_CLASS}>HTTPS Website</label>
+                  <label className={FIELD_LABEL_CLASS}>Public HTTPS website</label>
                   <input className={FIELD_INPUT_CLASS} value={editWebsite} onChange={(e) => setEditWebsite(e.target.value)} placeholder="https://…" />
                 </div>
                 {hasExtendedCols ? (
@@ -480,6 +541,9 @@ export function ProvidersPage() {
                 </div>
               </div>
 
+              {selected.publicProfile && 'directory_city' in selected.publicProfile && (
+                <DirectoryFields key={selected.id} value={selected.publicProfile} />
+              )}
               {categories.length > 0 ? (
                 <div>
                   <p className={FIELD_LABEL_CLASS}>Categories</p>
