@@ -5,6 +5,7 @@ import {
   MAX_DOCUMENT_SIZE_BYTES,
   type ClientDetailsRecord,
   type ClientDocumentRecord,
+  type ClientOverviewData,
   type ClientProfileRecord,
   type DocumentCategoryGroup,
   type ServiceCategoryRecord,
@@ -129,6 +130,24 @@ export async function fetchActiveServiceCategories(): Promise<
 
   if (error) throw error;
   return data ?? [];
+}
+
+export async function fetchClientOverviewData(
+  userId: string,
+): Promise<ClientOverviewData> {
+  const { data, count, error } = await supabase
+    .from('client_documents')
+    .select('id, category_slug, file_name, created_at', { count: 'exact' })
+    .eq('profile_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(4);
+
+  if (error) throw error;
+
+  return {
+    uploadedDocumentsCount: count ?? 0,
+    recentDocuments: data ?? [],
+  };
 }
 
 export async function fetchClientDocuments(

@@ -2,47 +2,86 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 type DashboardWelcomeProps = {
+  fullName: string | null;
   firstName: string | null;
+  email: string | null;
   hasActiveCase: boolean;
 };
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function getInitials(fullName: string | null, email: string | null): string {
+  if (fullName) {
+    const parts = fullName.trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+  }
+  if (email) {
+    return email.slice(0, 2).toUpperCase();
+  }
+  return 'CB';
+}
+
 export function DashboardWelcome({
+  fullName,
   firstName,
+  email,
   hasActiveCase,
 }: DashboardWelcomeProps) {
+  const greeting = getGreeting();
+  const initials = getInitials(fullName, email);
+
   return (
-    <section
-      aria-labelledby="dashboard-title"
-      className="relative overflow-hidden rounded-3xl bg-[#10222E] px-6 py-7 text-[#FAF7F2] shadow-lg sm:px-8 sm:py-9"
-    >
-      <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#D4B275]/20" />
-      <div className="pointer-events-none absolute -right-2 -top-10 h-44 w-44 rounded-full border border-[#D4B275]/20" />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#D4B275]">
-            Your care journey
+    <header className="border-b border-[#E5DDD0] pb-7 dark:border-white/10">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B35C43] dark:text-[#DC8A72]">
+            Client Concierge Desk
           </p>
           <h1
             id="dashboard-title"
-            className="mt-3 font-serif text-3xl font-medium leading-tight sm:text-4xl"
+            className="mt-2.5 font-serif text-3xl font-medium tracking-tight text-[#1E2528] sm:text-4xl dark:text-[#F4EFE6]"
           >
-            {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
+            {firstName ? `${greeting}, ${firstName}` : `${greeting}`}
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D6DDE2] sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5B6469] dark:text-[#A9B7C2]">
             {hasActiveCase
-              ? 'Review your active coordination status, confirmed appointments, and recent updates.'
-              : 'Manage your profile details, review available service categories, and check upcoming coordination updates here.'}
+              ? 'Review your active coordination status, upcoming schedule, and latest updates from your Care & Back desk.'
+              : 'Prepare your personal details, medical travel documents, and preferences ahead of concierge coordination in Delhi NCR.'}
           </p>
         </div>
 
         <Link
-          to="/portal/client/journey"
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4B275]"
+          to="/portal/client/profile"
+          aria-label="Open your client profile"
+          className="group inline-flex w-fit shrink-0 items-center gap-3.5 rounded-lg border border-[#E5DDD0] bg-[#FDFBF7] px-3.5 py-2.5 transition-colors hover:border-[#B35C43]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B35C43] dark:border-white/12 dark:bg-[#13222F] dark:hover:border-[#DC8A72]/60"
         >
-          <span>View journey</span>
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#B35C43]/25 bg-[#F6EAE4] font-serif text-base font-semibold text-[#8E432E] dark:border-[#DC8A72]/30 dark:bg-[#B35C43]/20 dark:text-[#F0B29F]"
+          >
+            {initials}
+          </span>
+          <div className="min-w-0 text-left">
+            <p className="max-w-[170px] truncate text-sm font-medium text-[#1E2528] dark:text-[#F4EFE6]">
+              {fullName || 'Client Profile'}
+            </p>
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-[#697277] transition-colors group-hover:text-[#B35C43] dark:text-[#A9B7C2] dark:group-hover:text-[#DC8A72]">
+              <span>View profile</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </p>
+          </div>
         </Link>
       </div>
-    </section>
+    </header>
   );
 }
