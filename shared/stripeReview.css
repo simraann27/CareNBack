@@ -1,0 +1,12 @@
+.stripe-review {
+  margin-top: 1rem; padding: 1rem; border-radius: 1rem; font-size: .9rem;
+  background: rgba(52, 153, 147, .09); border: 1px solid rgba(52, 153, 147, .34);
+  overflow-wrap: anywhere;
+}
+.stripe-review h2 {font-size: 1.25rem; font-weight: 600}
+.stripe-review article {padding: 1rem 0; border-top: 1px solid #809a9a55}
+.stripe-review :is(p,small,a) {display:block; margin: .6rem 0}
+.stripe-review a {text-decoration: underline; text-underline-offset: 4px}
+.stripe-review button {border-radius:.7rem; background:#1f5e5b; color:white; min-height:44px; padding:.6rem 1rem; cursor:pointer}
+.stripe-review button:disabled {opacity:.6; cursor:wait}
+.stripe-line {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem}

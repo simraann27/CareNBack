@@ -63,6 +63,8 @@ export function AppRoutes() {
         <Route path="bookings" element={<ClientBookingsPage />} />
         <Route path="documents" element={<ClientDocumentsPage />} />
         <Route path="payments" element={<ClientPaymentsPage />} />
+        {import.meta.env.DEV && ['stripe', 'checkout', 'success', 'cancel'].map(path =>
+          <Route key={path} path={'payments/' + path} element={<ClientPaymentsPage />} />)}
         <Route path="profile" element={<ClientProfilePage />} />
         <Route path="support" element={<ClientSupportPage />} />
         <Route path="*" element={<Navigate to="/portal/client" replace />} />

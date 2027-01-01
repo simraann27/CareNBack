@@ -108,6 +108,7 @@ export function AppRoutes() {
           <Route path="/quotes" element={<QuotesPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
+          {import.meta.env.DEV && <Route path="/payments/stripe" element={<PaymentsPage />} />}
           <Route path="/support" element={<SupportInboxPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

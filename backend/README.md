@@ -11,4 +11,6 @@ Server-side logic for **Care & Back**, executed via **Supabase Edge Functions** 
 - `services/` – Integrations with Supabase Admin client, email/notification providers, and payment gateways
 - `types/` – Shared request/response contracts and domain DTOs
 
-> **Status:** Folder scaffold only; no Edge Functions or API endpoints implemented yet. See [API Documentation](../docs/API_DOCUMENTATION.md) for the proposed module list.
+## Local payment review
+
+The [local Stripe API](../docs/API_DOCUMENTATION.md) runs on Node 22.17 with built-in SQLite. It has no deployed Edge Function. Start it from the repository root with `node --env-file=.env.local backend/stripe-local.mjs`. Run its offline tests with `node --test backend/stripe.test.mjs`.

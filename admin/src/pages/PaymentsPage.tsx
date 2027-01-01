@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Plus, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { localPayments, StripeReview } from '../../../shared/StripeReview';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { Modal } from '@/components/ui/Modal';
 import {
@@ -36,6 +38,8 @@ import { BillingReview } from '../../../shared/BillingReview';
 
 export function PaymentsPage() {
   const { session } = useAuth();
+  const { pathname } = useLocation();
+  if (localPayments && pathname === '/payments/stripe') return <StripeReview key={session?.user.id} admin />;
   return import.meta.env.DEV && import.meta.env.VITE_BILLING_REVIEW === 'true'
     ? <BillingReview key={session?.user.id} admin invoicesOnly />
     : <AgencyPayments />;
@@ -271,7 +275,8 @@ function AgencyPayments() {
             refund approvals. Card numbers and CVVs are never collected or stored.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {localPayments && <Link className={SECONDARY_BTN_CLASS} to="/payments/stripe">Stripe test payments</Link>}
           <button type="button" onClick={() => void load()} className={SECONDARY_BTN_CLASS}>
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Refresh</span>
@@ -292,7 +297,7 @@ function AgencyPayments() {
         <div className="flex items-start gap-2.5 rounded-lg border border-[#E2D8C8] bg-[#FAF7F2] px-4 py-3 text-xs text-[#4E585E] dark:border-white/10 dark:bg-[#0D171F] dark:text-[#9AAAB6]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B35C43]" aria-hidden="true" />
           <span>
-            Payment gateway webhooks (e.g., Stripe) are <strong>not configured</strong> yet.
+            {localPayments && 'Stripe test payments are separate from these records. '}
             Database constraints block marking any payment <code>succeeded</code> without an
             external reference and verified source.
           </span>

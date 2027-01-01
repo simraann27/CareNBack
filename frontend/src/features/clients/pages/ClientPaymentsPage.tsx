@@ -1,4 +1,6 @@
 import { CreditCard, RefreshCw } from 'lucide-react';
+import { useLocation, Link } from 'react-router-dom';
+import { CheckoutButton, StripeReview, localPayments } from '../../../../../shared/StripeReview';
 import { QuoteOffer } from '../../../../../shared/QuoteOffer';
 import { BillingReview } from '../../../../../shared/BillingReview';
 import { useEffect, useState } from 'react';
@@ -55,6 +57,10 @@ function RecordCard({ row, onDecision }: { row: BillingRecord; onDecision: (mess
           </div>
         ))}
       </dl>
+      {localPayments && 'invoice_number' in row && row.currency === 'USD' &&
+        ['issued', 'overdue', 'partially_paid'].includes(row.status) && row.third_party_amount_cents === 0 &&
+        row.agency_fee_amount_cents - row.amount_paid_cents >= 50 &&
+        <CheckoutButton invoice={row.id} amount={row.agency_fee_amount_cents - row.amount_paid_cents} />}
       {'quote_number' in row && row.sent_channel === 'portal' && (
         <QuoteOffer quote={row} onDecision={onDecision} />
       )}
@@ -102,7 +108,7 @@ function Records({ section, uid, page, retry, navigate, onDecision }: {
 }
 
 function Billing({ uid }: { uid: string }) {
-  const [section, setSection] = useState<Section>('quotes');
+  const [section, setSection] = useState<Section>(() => new URLSearchParams(location.search).get('tab') === 'invoices' ? 'invoices' : 'quotes');
   const [page, setPage] = useState(0);
   const [notice, setNotice] = useState('');
   const [revision, setRevision] = useState(0);
@@ -126,6 +132,7 @@ function Billing({ uid }: { uid: string }) {
             {sections[key]}
           </button>
         ))}
+        {localPayments && <Link className={button} to="/portal/client/payments/stripe">Test payments</Link>}
       </div>
       {notice && <p role="status" className="rounded-xl bg-teal-500/10 p-4">{notice}</p>}
       <Records onDecision={message => { setNotice(message); refresh(); }} key={[section, page, revision].join('/')} uid={uid} section={section}
@@ -136,7 +143,11 @@ function Billing({ uid }: { uid: string }) {
 
 export function ClientPaymentsPage() {
   const { session } = useAuth();
+  const { pathname, search } = useLocation();
   const uid = session?.user.id;
+  if (uid && localPayments && pathname.startsWith('/portal/client/payments/') && pathname !== '/portal/client/payments/') {
+    return <StripeReview key={uid + pathname + search} />;
+  }
   if (uid && import.meta.env.DEV && import.meta.env.VITE_BILLING_REVIEW === 'true') {
     return <BillingReview key={uid} />;
   }

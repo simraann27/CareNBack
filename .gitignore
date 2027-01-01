@@ -12,6 +12,7 @@ build/
 .env
 .env.local
 .env.*.local
+backend/.local/
 
 # Supabase local state
 .supabase/
