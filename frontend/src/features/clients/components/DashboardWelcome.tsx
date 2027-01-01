@@ -17,8 +17,8 @@ export function DashboardWelcome({
     >
       <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#D4B275]/20" />
       <div className="pointer-events-none absolute -right-2 -top-10 h-44 w-44 rounded-full border border-[#D4B275]/20" />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.17em] text-[#D4B275]">
             Your care journey
           </p>
@@ -37,7 +37,7 @@ export function DashboardWelcome({
 
         <Link
           to="/portal/client/journey"
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4B275]"
+          className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4B275] sm:w-fit"
         >
           <span>View journey</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

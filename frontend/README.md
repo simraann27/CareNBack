@@ -14,7 +14,7 @@ Responsive web application for **Care & Back** built with React, TypeScript, Vit
   - `public-website/` – Landing pages, service catalog, Delhi NCR showcase, inquiry entry
   - `clients/` – Patient profile, requirements submission, quote approval, journey tracker
   - `providers/` – Vendor onboarding, credentials submission, profile management
-  - `agency-admin/` – Inquiry triage, concierge assignment, vendor approval, itinerary/quote builder
+  *(Agency Admin lives in the separate `../admin/` application and is hosted independently.)*
 - `src/hooks/` – Reusable React hooks
 - `src/lib/` – Third-party client initialization (e.g., Supabase client wrapper)
 - `src/routes/` – Route definitions and role-based route guards

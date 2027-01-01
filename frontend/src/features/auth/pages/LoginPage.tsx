@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthField } from '@/features/auth/components/AuthField';
 import { AuthMessage } from '@/features/auth/components/AuthMessage';
@@ -7,6 +7,8 @@ import { GoogleSignInButton } from '@/features/auth/components/GoogleSignInButto
 import { PasswordField } from '@/features/auth/components/PasswordField';
 import { AUTH_LINK_CLASS, AUTH_SUBMIT_CLASS } from '@/features/auth/components/authStyles';
 import { signInWithEmail, signInWithGoogle } from '@/features/auth/api/auth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { resolvePortalPath } from '@/features/auth/types';
 import { authErrorMessage } from '@/features/auth/validation';
 
 type BusyAction = 'email' | 'google' | null;
@@ -14,27 +16,53 @@ type BusyAction = 'email' | 'google' | null;
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { session, sessionLoading, roleState, roles } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<BusyAction>(null);
   const [error, setError] = useState<string | null>(null);
   const [emailUnverified, setEmailUnverified] = useState(false);
+  const hasRedirectedRef = useRef(false);
+  const submittedRef = useRef(false);
 
   const nextPath = (location.state as { from?: string } | null)?.from;
-  const destination = nextPath?.startsWith('/') && !nextPath.startsWith('//')
+  const safeNextPath = nextPath?.startsWith('/') && !nextPath.startsWith('//')
     ? nextPath
-    : '/portal';
+    : null;
+  const roleDestination = roleState === 'ready' ? resolvePortalPath(roles) : null;
+  const destination = safeNextPath ?? roleDestination ?? '/portal';
+
+  useEffect(() => {
+    if (
+      hasRedirectedRef.current ||
+      submittedRef.current ||
+      busy !== null ||
+      sessionLoading ||
+      !session ||
+      (!safeNextPath && (roleState === 'idle' || roleState === 'loading'))
+    ) {
+      return;
+    }
+
+    hasRedirectedRef.current = true;
+    navigate(destination, { replace: true });
+  }, [busy, sessionLoading, session, safeNextPath, roleState, destination, navigate]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setEmailUnverified(false);
     setBusy('email');
+    submittedRef.current = true;
     try {
       const { error: authError } = await signInWithEmail(email, password);
       if (authError) throw authError;
-      navigate(destination, { replace: true });
+      if (!hasRedirectedRef.current) {
+        hasRedirectedRef.current = true;
+        navigate(destination, { replace: true });
+      }
     } catch (requestError) {
+      submittedRef.current = false;
       const message = authErrorMessage(requestError);
       setError(message);
       setEmailUnverified(message.toLowerCase().includes('not verified'));

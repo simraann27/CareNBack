@@ -1,3 +1,4 @@
+import { useJourney, stage } from '../api/useJourney';
 import {
   ArrowRight,
   CalendarDays,
@@ -63,14 +64,10 @@ const PORTAL_SHORTCUTS = [
 ] as const;
 
 export function ClientDashboardPage() {
+  const { data, error } = useJourney();
+  const current = data?.cases[0];
   const { session } = useAuth();
-  const {
-    profile,
-    clientDetails,
-    profileLoading,
-    profileError,
-    reloadProfile,
-  } = useClientPortal();
+  const { profile, clientDetails, profileLoading, profileError, reloadProfile } = useClientPortal();
 
   const profileFullName = profile?.full_name?.trim();
   const metadataFullName = session?.user.user_metadata?.full_name;
@@ -79,9 +76,7 @@ export function ClientDashboardPage() {
     (typeof metadataFullName === 'string' && metadataFullName.trim()
       ? metadataFullName.trim()
       : null);
-  const firstName = resolvedFullName
-    ? resolvedFullName.split(/\s+/)[0]
-    : null;
+  const firstName = resolvedFullName ? resolvedFullName.split(/\s+/)[0] : null;
 
   const profileIncomplete =
     !profileLoading &&
@@ -93,12 +88,13 @@ export function ClientDashboardPage() {
       !clientDetails?.country_of_residence?.trim());
 
   return (
-    <div className="min-w-0 space-y-8" aria-label="Client portal overview">
-      <DashboardWelcome firstName={firstName} hasActiveCase={false} />
+    <div className="min-w-0 space-y-5 [overflow-wrap:anywhere] sm:space-y-8" aria-label="Client portal overview">
+      <DashboardWelcome
+        firstName={firstName}
+        hasActiveCase={!!current && !['cancelled', 'followup_completed'].includes(current.status)}
+      />
 
-      {profileLoading ? (
-        <PortalLoadingState label="Loading your account summary…" />
-      ) : null}
+      {profileLoading ? <PortalLoadingState label="Loading your account summary…" /> : null}
 
       {profileError ? (
         <PortalErrorState
@@ -113,7 +109,7 @@ export function ClientDashboardPage() {
         className="rounded-2xl border border-[#E4DCCE] bg-[#FDFBF7] p-6 shadow-xs sm:p-8 dark:border-white/10 dark:bg-[#13222F]"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1F5E5B] dark:text-[#4CA9A3]">
               Care Status
             </p>
@@ -121,13 +117,29 @@ export function ClientDashboardPage() {
               id="case-status-heading"
               className="mt-2 font-serif text-2xl font-medium text-[#10222E] dark:text-[#F4EFE6]"
             >
-              No active care case yet
+              {error
+                ? 'Journey unavailable'
+                : !data
+                  ? 'Loading...'
+                  : current
+                    ? stage(current.status)
+                    : data.inquiries.length
+                      ? 'Inquiry ' + data.inquiries[0].status
+                      : 'No active case yet'}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4A5A65] dark:text-[#A9B7C2]">
-              Once your medical travel inquiry is reviewed and a care
-              coordinator is assigned, your journey milestones, coordinator
-              contact, confirmed appointments, updates, and payment summary will
-              appear here.
+              {current && (
+                <span className="block">
+                  {current.case_number} - {current.coordinator || 'Awaiting assignment'}
+                </span>
+              )}
+              <Link to="/portal/client/inquiry" className="underline">
+                New inquiry
+              </Link>{' '}
+              or{' '}
+              <Link className="underline" to="/portal/client/journey">
+                track a request
+              </Link>
             </p>
           </div>
 
@@ -152,7 +164,7 @@ export function ClientDashboardPage() {
           Portal Sections
         </h2>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
           {PORTAL_SHORTCUTS.map(({ title, description, to, icon: Icon }) => (
             <Link
               key={to}

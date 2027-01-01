@@ -1,0 +1,9 @@
+{
+  "name": "care-and-back-database",
+  "private": true,
+  "scripts": {
+    "test": "node tests/replay.mjs && node tests/billing.test.mjs",
+    "review:billing": "node tests/billing-review.mjs"
+  },
+  "devDependencies": { "@electric-sql/pglite": "0.6.4" }
+}

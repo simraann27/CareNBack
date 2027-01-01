@@ -1,0 +1,143 @@
+.bm-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.bm-panel button,
+.bm-toggle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #16645d;
+  cursor: pointer;
+  padding: 8px 0;
+}
+.dark :is(.bm-panel button, .bm-toggle) {
+  color: #90d8c5;
+}
+.bm-panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.bm-inline .bm-panel {
+  margin: 6px 0 16px;
+  max-width: 560px;
+}
+.bm-label,
+.bm-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.bm-label {
+  width: fit-content;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-weight: 600;
+  color: #72420e;
+  background: #fbebcb;
+}
+.bm-label span {
+  width: 7px;
+  height: 7px;
+  background: #aa651d;
+  border-radius: 50%;
+}
+.bm-meta {
+  justify-content: space-between;
+}
+.bm-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bm-filters label {
+  min-width: 0;
+  flex: 1 1 130px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bm-filters label + label {
+  flex: 3 1 270px;
+}
+.bm-filters select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #9b9b9b70;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 6px;
+  background: #fff;
+}
+.dark .bm-filters select {
+  background: #162733;
+}
+.bm-switch {
+  display: flex;
+  gap: 3px;
+  max-width: 340px;
+  background: #8882;
+  border-radius: 12px;
+  padding: 4px;
+}
+.bm-panel .bm-switch button {
+  flex: 1;
+  border-radius: 9px;
+  padding: 9px;
+}
+.bm-panel .bm-switch button[aria-pressed='true'] {
+  background: #175851;
+  color: white;
+}
+.bm-email,
+.bm-chat {
+  border-radius: 14px;
+  border: 1px solid #91887945;
+  color: #20303a;
+  background: #fff;
+  overflow: hidden;
+}
+.bm-subject {
+  padding: 14px 16px;
+  border-bottom: 1px solid #91887945;
+  background: #faf9f6;
+  font-weight: 650;
+}
+.bm-message {
+  white-space: pre-wrap;
+  padding: 16px;
+}
+.bm-chat {
+  padding: 20px 14px;
+  background: #e9e6df;
+}
+.bm-chat .bm-message {
+  max-width: 90%;
+  width: fit-content;
+  background: #dbf5d1;
+  border-radius: 14px 2px 14px 14px;
+  margin-left: auto;
+  box-shadow: 0 2px 4px #2341;
+}
+.dark .bm-email,
+.dark .bm-subject {
+  background: #172b38;
+  color: #e8f2f1;
+}
+.dark .bm-subject {
+  background: #1e3743;
+}
+.dark .bm-chat {
+  background: #12262a;
+}
+.dark .bm-chat .bm-message {
+  background: #184e43;
+  color: #f3fff7;
+}

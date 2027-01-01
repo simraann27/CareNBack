@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import {
+  Building2,
   CalendarDays,
   CircleHelp,
   CreditCard,
@@ -23,6 +24,7 @@ export const CLIENT_PORTAL_NAV = [
   { label: 'Documents', to: '/portal/client/documents', icon: FileText, end: false },
   { label: 'Payments', to: '/portal/client/payments', icon: CreditCard, end: false },
   { label: 'Profile', to: '/portal/client/profile', icon: UserRound, end: false },
+  { label: 'Vendor portal', to: '/portal/provider', icon: Building2, end: false },
   { label: 'Support', to: '/portal/client/support', icon: CircleHelp, end: false },
 ] as const;
 
@@ -61,7 +63,10 @@ export function ClientDashboardSidebar({
   onNavigate,
   showHeader = true,
 }: ClientDashboardSidebarProps) {
-  const { session } = useAuth();
+  const { session, roles } = useAuth();
+  const navigation = CLIENT_PORTAL_NAV.filter(
+    (item) => item.to !== '/portal/provider' || roles.includes('provider'),
+  );
   const profileName = profile?.full_name?.trim();
   const metadataName = session?.user.user_metadata?.full_name;
   const displayName =
@@ -80,15 +85,12 @@ export function ClientDashboardSidebar({
           </div>
         ) : null}
 
-        <nav
-          aria-label="Client portal navigation"
-          className={showHeader ? 'mt-5' : ''}
-        >
+        <nav aria-label="Client portal navigation" className={showHeader ? 'mt-5' : ''}>
           <p className="px-3 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7A898E]">
             Navigation
           </p>
           <ul className="space-y-1">
-            {CLIENT_PORTAL_NAV.map(({ label, to, icon: Icon, end }) => (
+            {navigation.map(({ label, to, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}

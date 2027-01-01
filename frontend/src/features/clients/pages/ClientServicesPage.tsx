@@ -1,15 +1,16 @@
+import { useJourney } from '../api/useJourney';
 import { useCallback, useEffect, useState } from 'react';
-import { HeartPulse } from 'lucide-react';
+
 import { fetchActiveServiceCategories } from '@/features/clients/api/clientPortal';
 import { PortalPageHeader } from '@/features/clients/components/PortalPageHeader';
 import {
-  PortalEmptyState,
   PortalErrorState,
   PortalLoadingState,
 } from '@/features/clients/components/PortalStateCard';
 import type { ServiceCategoryRecord } from '@/features/clients/types';
 
 export function ClientServicesPage() {
+  const { data, error: journeyError } = useJourney();
   const [categories, setCategories] = useState<ServiceCategoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,11 +22,7 @@ export function ClientServicesPage() {
       const data = await fetchActiveServiceCategories();
       setCategories(data);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not load service categories.',
-      );
+      setError(err instanceof Error ? err.message : 'Could not load service categories.');
     } finally {
       setLoading(false);
     }
@@ -51,11 +48,19 @@ export function ClientServicesPage() {
         >
           Requested services
         </h2>
-        <PortalEmptyState
-          icon={HeartPulse}
-          title="No requested services yet"
-          description="Medical, diagnostic, accommodation, transfer, and personal support services linked to your care requests will appear here with their current status."
-        />
+        {journeyError
+          ? 'Unable to load requested services.'
+          : !data
+            ? 'Loading...'
+            : data.cases.some((c) => c.services.length)
+              ? data.cases.map((c) =>
+                  c.services.map((v, i) => (
+                    <p key={c.id + i} className="mb-2 rounded-xl border p-4 text-sm">
+                      {c.case_number} - {v.label} - {v.status}
+                    </p>
+                  )),
+                )
+              : 'No services attached to a case yet.'}
       </section>
 
       {/* Active Catalog Categories */}
@@ -72,21 +77,13 @@ export function ClientServicesPage() {
           </p>
         </div>
 
-        {loading ? (
-          <PortalLoadingState label="Loading service categories…" />
-        ) : null}
+        {loading ? <PortalLoadingState label="Loading service categories…" /> : null}
 
-        {error ? (
-          <PortalErrorState
-            message={error}
-            onRetry={() => void loadCategories()}
-          />
-        ) : null}
+        {error ? <PortalErrorState message={error} onRetry={() => void loadCategories()} /> : null}
 
         {!loading && !error && categories.length === 0 ? (
           <div className="rounded-2xl border border-[#E4DCCE] bg-[#FDFBF7] p-6 text-sm text-[#4A5A65] dark:border-white/10 dark:bg-[#13222F] dark:text-[#A9B7C2]">
-            Service categories are being prepared and will appear here once
-            published.
+            Service categories are being prepared and will appear here once published.
           </div>
         ) : null}
 

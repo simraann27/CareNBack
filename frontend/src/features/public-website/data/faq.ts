@@ -29,7 +29,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'medical-expenses-included',
     question: 'Are medical expenses included in package prices?',
     answer:
-      'No. Package prices ($999.99 for Basic and $2,500 for Popular) cover the Care & Back agency coordination fee only. Clinical procedures, diagnostic tests, prescriptions, flights, visas, accommodation, and non-included services are billed separately. You will always receive an itemized quote to review before approving.',
+      'No. Care & Back charges an agency fee for connecting you with providers and coordinating your care and travel. Basic starts at $999.99 USD and Popular at $2,500 USD. Doctor visits, hospital treatment, tests, medicines, hotels and transport are billed separately. Your quote shows these estimates separately from our fee.',
   },
   {
     id: 'provider-verification',

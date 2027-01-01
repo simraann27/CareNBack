@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from '@/components/layout/SiteLayout';
+import { InquiryContactSection } from '@/features/public-website/sections/InquiryContactSection';
 import { LandingPage } from '@/features/public-website/pages/LandingPage';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 
@@ -8,7 +9,7 @@ const AuthCallbackPage = lazy(() => import('@/features/auth/pages/AuthCallbackPa
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const PortalHomeRedirect = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.PortalHomeRedirect })));
-const PortalPlaceholder = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.PortalPlaceholder })));
+const VendorWorkspace = lazy(() => import('@/features/providers/VendorWorkspace'));
 const UnassignedRolePage = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.UnassignedRolePage })));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
@@ -53,6 +54,8 @@ export function AppRoutes() {
         }
       >
         <Route index element={<ClientDashboardPage />} />
+        <Route path="provider" element={<Navigate to="/portal/provider" replace />} />
+        <Route path="inquiry" element={<InquiryContactSection preselectedService={null} preselectedPlan={null} />} />
         <Route path="journey" element={<ClientJourneyPage />} />
         <Route path="services" element={<ClientServicesPage />} />
         <Route path="bookings" element={<ClientBookingsPage />} />
@@ -63,6 +66,11 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/portal/client" replace />} />
       </Route>
 
+      <Route path="/portal/provider/*" element={
+        <Suspense fallback={<RouteFallback />}>
+          <ProtectedRoute allowedRoles={['provider']}><VendorWorkspace /></ProtectedRoute>
+        </Suspense>
+      } />
       <Route element={<SiteLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route
@@ -99,14 +107,7 @@ export function AppRoutes() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/portal" element={<PortalHomeRedirect />} />
-          <Route
-            path="/portal/provider"
-            element={<ProtectedRoute allowedRoles={['provider']}><PortalPlaceholder role="provider" /></ProtectedRoute>}
-          />
-          <Route
-            path="/portal/admin"
-            element={<ProtectedRoute allowedRoles={['agency_admin']}><PortalPlaceholder role="agency_admin" /></ProtectedRoute>}
-          />
+
           <Route
             path="/portal/unassigned"
             element={<ProtectedRoute><UnassignedRolePage /></ProtectedRoute>}

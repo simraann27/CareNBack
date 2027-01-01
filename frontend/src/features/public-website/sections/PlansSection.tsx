@@ -26,40 +26,45 @@ export function PlansSection({ onSelectPlan }: PlansSectionProps) {
             eyebrow="Concierge Packages"
             title="Choose the Support That Fits Your Journey"
             titleId="plans-heading"
-            description="Transparent Phase 1 coordination packages structured around how much pre-departure and on-ground assistance you prefer."
+            description="Our agency fee covers connecting you with doctors, hospitals and other providers, planning your journey and coordinating bookings. You pay separately for medical care, accommodation and travel."
             align="center"
           />
         </Reveal>
 
-        <RevealGrid className="mt-14 grid gap-7 lg:grid-cols-3 lg:items-stretch">
+        <RevealGrid className="mx-auto mt-9 grid max-w-xl gap-5 lg:max-w-none lg:grid-cols-3 lg:items-stretch xl:gap-7">
           {CONCIERGE_PLANS.map((plan) => {
             const isPopular = Boolean(plan.highlighted);
             return (
               <RevealItem key={plan.id}>
                 <article
-                  className={`flex h-full flex-col justify-between rounded-2xl border p-8 transition-all duration-300 ${
+                  className={`flex h-full flex-col justify-between rounded-2xl border p-5 transition-all duration-300 sm:p-7 lg:p-5 xl:p-8 ${
                     isPopular
                       ? 'glass-card border-[#1F5E5B]/60 shadow-[0_18px_40px_-16px_rgba(31,94,91,0.22)] ring-1 ring-[#1F5E5B]/20 hover:-translate-y-1 hover:shadow-xl dark:border-[#4CA9A3]/55 dark:ring-[#4CA9A3]/25'
                       : 'card-elevated hover:-translate-y-1 hover:border-[#B58E4C]/70 hover:shadow-lg dark:hover:border-[#D4B275]/45'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-serif text-2xl font-semibold uppercase tracking-wide text-[#10222E] dark:text-[#F4EFE6]">
                         {plan.name}
                       </h3>
                       {isPopular ? (
-                        <Badge variant="teal">Most Comprehensive</Badge>
+                        <Badge variant="teal">Recommended</Badge>
                       ) : null}
                     </div>
 
                     <div className="mt-5 pb-4">
-                      <p className="font-serif text-4xl font-medium text-[#10222E] dark:text-[#F4EFE6]">
-                        {plan.priceLabel}
-                      </p>
-                      <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] text-[#1F5E5B] dark:text-[#4CA9A3]">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1F5E5B] dark:text-[#96DDD8]">
                         {plan.priceCaption}
                       </p>
+                      <p className="mt-1 font-serif text-4xl font-medium text-[#10222E] dark:text-[#F4EFE6]">
+                        {plan.priceLabel}{plan.id !== 'custom' && <span className="ml-2 font-sans text-sm">USD</span>}
+                      </p>
+                      {plan.footnote && (
+                        <p className="mt-3 rounded-xl bg-[#EFE7D9]/75 px-4 py-3 text-sm leading-relaxed text-[#58452A] dark:bg-[#192D3E] dark:text-[#E8CFA1]">
+                          {plan.footnote}
+                        </p>
+                      )}
                       <p className="mt-4 text-sm leading-relaxed text-[#4A5A65] dark:text-[#A9B7C2]">
                         {plan.summary}
                       </p>
@@ -80,11 +85,6 @@ export function PlansSection({ onSelectPlan }: PlansSectionProps) {
                       ))}
                     </ul>
 
-                    {plan.footnote ? (
-                      <p className="mt-5 rounded-xl bg-[#EFE7D9]/75 px-4 py-3 text-xs leading-relaxed text-[#4A5A65] dark:bg-[#192D3E] dark:text-[#A9B7C2]">
-                        {plan.footnote}
-                      </p>
-                    ) : null}
                   </div>
 
                   <div className="mt-8 pt-2">
@@ -116,13 +116,16 @@ export function PlansSection({ onSelectPlan }: PlansSectionProps) {
               />
               <div>
                 <h4 className="font-sans text-sm font-semibold text-[#10222E] dark:text-[#F4EFE6]">
-                  Important Pricing &amp; Inclusion Notes
+                  What you pay for separately
                 </h4>
-                <ul className="mt-2 grid gap-2 text-xs leading-relaxed text-[#4A5A65] md:grid-cols-3 md:gap-6 dark:text-[#A9B7C2]">
+                <ul className="mt-2 grid gap-2 text-sm leading-relaxed text-[#4A5A65] md:grid-cols-3 md:gap-6 dark:text-[#A9B7C2]">
                   {PLAN_DISCLOSURES.map((note) => (
                     <li key={note}>{note}</li>
                   ))}
                 </ul>
+                <p className="mt-4 text-sm font-medium text-[#1F5E5B] dark:text-[#96DDD8]">
+                  Costs vary by provider and service. Review the itemized quote before approving it. Your Care &amp; Back invoice covers only the agency fee.
+                </p>
               </div>
             </div>
           </aside>
