@@ -13,8 +13,8 @@ import { EDITORIAL_EASE } from '@/lib/motion';
 const HERO_SNAPSHOT_ITEMS = [
   {
     icon: ShieldCheck,
-    title: 'VERIFIED LISTINGS',
-    description: 'Credentials reviewed prior to listing.',
+    title: 'HOSPITAL CONTACTS',
+    description: 'Direct links to official hospital websites.',
   },
   {
     icon: Compass,

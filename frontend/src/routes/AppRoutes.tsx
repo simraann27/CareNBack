@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { InquiryContactSection } from '@/features/public-website/sections/InquiryContactSection';
 import { LandingPage } from '@/features/public-website/pages/LandingPage';
+import { HospitalDirectory } from '@/features/public-website/sections/HospitalDirectory';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 
 const AuthCallbackPage = lazy(() => import('@/features/auth/pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })));
@@ -86,19 +87,7 @@ export function AppRoutes() {
             </Suspense>
           }
         />
-        <Route
-          path="/hospitals"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <FutureRoutePage
-                eyebrow="Scheduled Future Route"
-                title="Hospitals & Clinics Directory"
-                description="Explore approved multidisciplinary hospitals, dental clinics, and diagnostic centers in Delhi NCR once provider verification goes live."
-                phaseNote="To protect quality and transparency, hospitals and clinics appear publicly only after Care & Back admin review."
-              />
-            </Suspense>
-          }
-        />
+        <Route path="/hospitals" element={<HospitalDirectory full />} />
         <Route element={<Suspense fallback={<RouteFallback />}><Outlet /></Suspense>}>
           <Route path="/sign-in" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, MapPin, MessageSquare } from 'lucide-react';
+import { Hospital, MapPin, MessageSquare } from 'lucide-react';
 import { BrandMark } from '@/components/common/BrandMark';
 import {
   FOOTER_MEDICAL_LINKS,
@@ -127,20 +127,21 @@ export function Footer() {
           {/* Contact details */}
           <div className="sm:col-span-1 lg:col-span-2">
             <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-[#D4B275]">
-              Contact (Placeholder)
+              Contact
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-[#CBD5DC]">
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
-                <span>concierge@careandback.example</span>
+                <Hospital className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
+                <Link to="/hospitals" className="hover:underline">Contact a hospital</Link>
               </li>
               <li className="flex items-start gap-2.5">
                 <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
-                <span>WhatsApp: +1 (555) 010-0000</span>
+                <a href="/#contact" onClick={event => { event.preventDefault(); handleLink('/#contact'); }}
+                  className="hover:underline">Ask our concierge</a>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D4B275]" aria-hidden="true" />
-                <span>Delhi NCR, India (Launch Market)</span>
+                <span>Delhi NCR, India</span>
               </li>
             </ul>
           </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ClientJourneySection } from '@/features/public-website/sections/ClientJourneySection';
 import { FaqSection } from '@/features/public-website/sections/FaqSection';
 import { HeroSection } from '@/features/public-website/sections/HeroSection';
+import { HospitalDirectory } from '@/features/public-website/sections/HospitalDirectory';
 import { HowItWorksSection } from '@/features/public-website/sections/HowItWorksSection';
 import { InquiryContactSection } from '@/features/public-website/sections/InquiryContactSection';
 import { PlansSection } from '@/features/public-website/sections/PlansSection';
@@ -33,6 +34,7 @@ export function LandingPage() {
       <HeroSection />
       <TrustPillarsSection />
       <ServicesSection onSelectServiceCategory={handleSelectServiceCategory} />
+      <HospitalDirectory />
       <HowItWorksSection />
       <PlansSection onSelectPlan={handleSelectPlan} />
       <ClientJourneySection />

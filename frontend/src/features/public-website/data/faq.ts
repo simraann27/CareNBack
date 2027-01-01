@@ -35,7 +35,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'provider-verification',
     question: 'How are doctors and hospitals verified?',
     answer:
-      'Providers apply with their category, practice details, and supporting credentials. Before any doctor, clinic, hospital, or service partner is approved for listing on our platform, our team reviews their submitted credentials and relevant professional or facility affiliations.',
+      'We review credentials and relevant affiliations when providers apply to join Care & Back. The public hospital directory also lists independent hospitals using their official contact information. A directory entry alone does not indicate partner approval.',
   },
   {
     id: 'travel-with-companion',
