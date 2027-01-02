@@ -8,7 +8,10 @@ import { PRIMARY_NAV_ITEMS } from '@/features/public-website/data/navigation';
 import { EDITORIAL_EASE } from '@/lib/motion';
 import { useTheme } from '@/hooks/useTheme';
 
+import { useAuth } from '@/features/auth/hooks/useAuth';
+
 export function Header() {
+  const { session } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -126,10 +129,10 @@ export function Header() {
           </button>
 
           <Link
-            to="/sign-in"
+            to={session ? '/portal/client/profile' : '/sign-in'}
             className="rounded-xl px-3 py-2 text-sm font-medium text-[#10222E]/85 transition-colors hover:bg-[#EFE7D9]/70 hover:text-[#10222E] dark:text-[#E7E0D4]/85 dark:hover:bg-white/10 dark:hover:text-[#F4EFE6]"
           >
-            Sign In
+            {session ? 'My profile' : 'Sign In'}
           </Link>
           <Button
             variant="primary"
@@ -218,10 +221,10 @@ export function Header() {
                 ),
               )}
               <Link
-                to="/sign-in"
+                to={session ? '/portal/client/profile' : '/sign-in'}
                 className="rounded-xl px-3 py-2.5 text-base font-medium text-[#10222E] hover:bg-[#EFE7D9]/70 dark:text-[#F4EFE6] dark:hover:bg-white/10"
               >
-                Sign In
+                {session ? 'My profile' : 'Sign In'}
               </Link>
             </nav>
 

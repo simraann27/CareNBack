@@ -1,7 +1,16 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { LandingPage } from '@/features/public-website/pages/LandingPage';
+
+import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
+
+const ClientProfile = lazy(() => import('@/features/clients/ClientProfile'));
+const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then(m => ({ default: m.LoginPage })));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+const AuthCallbackPage = lazy(() => import('@/features/auth/pages/AuthCallbackPage').then(m => ({ default: m.AuthCallbackPage })));
+const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage').then(m => ({ default: m.VerifyEmailPage })));
 
 const FutureRoutePage = lazy(() =>
   import('@/features/public-website/pages/FutureRoutePage').then((m) => ({
@@ -48,19 +57,18 @@ export function AppRoutes() {
             </Suspense>
           }
         />
-        <Route
-          path="/sign-in"
-          element={
-            <Suspense fallback={<RouteFallback />}>
-              <FutureRoutePage
-                eyebrow="Authentication Coming Soon"
-                title="Client, Provider & Agency Portal"
-                description="Role-based sign-in for patients, approved service providers, and Care & Back concierges will connect to Supabase Auth in the next phase."
-                phaseNote="No authentication or account database is connected yet in this landing page release."
-              />
-            </Suspense>
-          }
-        />
+        <Route element={<Suspense fallback={<RouteFallback />}><Outlet /></Suspense>}>
+          <Route path="/sign-in" element={<LoginPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/portal" element={<Navigate to="/portal/client/profile" replace />} />
+          <Route path="/portal/client" element={<Navigate to="/portal/client/profile" replace />} />
+          <Route path="/portal/client/profile" element={
+            <ProtectedRoute allowedRoles={['client']}><ClientProfile /></ProtectedRoute>
+          } />
+        </Route>
         <Route
           path="/privacy"
           element={

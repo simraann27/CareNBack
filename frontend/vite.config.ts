@@ -15,6 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          supabase: ['@supabase/supabase-js'],
           motion: ['motion/react'],
           icons: ['lucide-react'],
         },

@@ -12,6 +12,9 @@ build/
 .env
 .env.local
 .env.*.local
+backend/.local/
+mobile/.expo/
+mobile/expo-env.d.ts
 
 # Supabase local state
 .supabase/
