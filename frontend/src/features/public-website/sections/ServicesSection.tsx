@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
@@ -62,6 +63,9 @@ export function ServicesSection({
               titleId="services-heading"
               description="Select a complete concierge package or request individual coordination services across medical scheduling, travel preparation, transfers, accommodation, and recovery support."
             />
+            <Link to="/directory" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal px-5 text-sm font-semibold text-white hover:bg-teal-dark">
+              Find a service provider <ArrowRight size={17} aria-hidden />
+            </Link>
           </Reveal>
           <p className="glass-card max-w-sm rounded-2xl border px-5 py-4 text-xs leading-relaxed text-[#4A5A65] dark:text-[#A9B7C2]">
             <strong className="font-semibold text-[#10222E] dark:text-[#F4EFE6]">

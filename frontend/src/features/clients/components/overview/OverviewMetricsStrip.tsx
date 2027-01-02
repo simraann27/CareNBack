@@ -9,25 +9,29 @@ type SummaryMetricItem = {
 };
 
 type OverviewMetricsStripProps = {
+  activeCases?: number;
+  upcoming?: number;
+  invoices?: number | null;
   uploadedDocumentsCount: number | null;
   loading: boolean;
 };
 
 export function OverviewMetricsStrip({
+  activeCases, upcoming, invoices,
   uploadedDocumentsCount,
   loading,
 }: OverviewMetricsStripProps) {
   const items: SummaryMetricItem[] = [
     {
-      label: 'Total requests',
-      value: '0',
-      note: 'No active requests yet',
-      to: '/portal/client/services',
+      label: 'Active cases',
+      value: String(activeCases ?? '—'),
+      note: 'View requests and milestones',
+      to: '/portal/client/journey',
     },
     {
       label: 'Upcoming appointments',
-      value: '0',
-      note: 'None scheduled',
+      value: String(upcoming ?? '—'),
+      note: 'Confirmed bookings',
       to: '/portal/client/bookings',
     },
     {
@@ -48,9 +52,9 @@ export function OverviewMetricsStrip({
       to: '/portal/client/documents',
     },
     {
-      label: 'Pending payments',
-      value: '0',
-      note: 'No pending invoices',
+      label: 'Open invoices',
+      value: String(invoices ?? '—'),
+      note: 'View quotes and invoices',
       to: '/portal/client/payments',
     },
   ];

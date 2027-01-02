@@ -1,8 +1,10 @@
+import { useJourney } from '../api/useJourney';
 import { CircleHelp, Mail, MapPin, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PortalPageHeader } from '@/features/clients/components/PortalPageHeader';
 
 export function ClientSupportPage() {
+  const { data, error: journeyError } = useJourney();
   return (
     <div className="space-y-8">
       <PortalPageHeader
@@ -29,9 +31,17 @@ export function ClientSupportPage() {
                 Assigned coordinator
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#4A5A65] dark:text-[#A9B7C2]">
-                No coordinator has been assigned to your account yet. A
-                dedicated concierge is assigned once your care inquiry is
-                submitted and reviewed by our team.
+                {journeyError
+                  ? 'Unable to load coordinators.'
+                  : !data
+                    ? 'Loading...'
+                    : data.cases.length
+                      ? data.cases.map((c) => (
+                          <span className="block" key={c.id}>
+                            {c.case_number} - {c.coordinator || 'Awaiting assignment'}
+                          </span>
+                        ))
+                      : 'Coordinators are assigned after inquiry review.'}
               </p>
             </div>
           </div>
@@ -49,9 +59,8 @@ export function ClientSupportPage() {
             Agency coordination scope
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#4A5A65] dark:text-[#A9B7C2]">
-            Care &amp; Back supports US-based patients and accompanying family
-            members with non-clinical healthcare and travel coordination in
-            Delhi NCR, India.
+            Care &amp; Back supports US-based patients and accompanying family members with
+            non-clinical healthcare and travel coordination in Delhi NCR, India.
           </p>
 
           <dl className="mt-5 space-y-3 text-sm">
@@ -62,9 +71,13 @@ export function ClientSupportPage() {
               />
               <div>
                 <dt className="text-xs font-semibold uppercase tracking-wider text-[#10222E] dark:text-[#F4EFE6]">
-                  Concierge email
+                  Care coordination
                 </dt>
-                <dd className="mt-0.5">concierge@careandback.example</dd>
+                <dd className="mt-0.5">
+                  <Link to="/portal/client/inquiry" className="underline">
+                    Submit an inquiry
+                  </Link>
+                </dd>
               </div>
             </div>
             <div className="flex items-start gap-2.5 text-[#4A5A65] dark:text-[#A9B7C2]">
@@ -87,8 +100,8 @@ export function ClientSupportPage() {
               aria-hidden="true"
             />
             <span>
-              Care &amp; Back does not provide medical advice, diagnosis, or
-              clinical treatment. Keep your{' '}
+              Care &amp; Back does not provide medical advice, diagnosis, or clinical treatment.
+              Keep your{' '}
               <Link
                 to="/portal/client/profile"
                 className="font-semibold text-[#1F5E5B] underline dark:text-[#4CA9A3]"

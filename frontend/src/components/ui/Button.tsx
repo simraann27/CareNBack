@@ -45,6 +45,7 @@ type AnchorButtonProps = BaseProps & {
 
 type RouterButtonProps = BaseProps & {
   to: string;
+  state?: unknown;
   href?: undefined;
   onClick?: () => void;
 };
@@ -57,7 +58,7 @@ export function Button(props: ButtonProps) {
 
   if ('to' in props && props.to !== undefined) {
     return (
-      <Link to={props.to} onClick={props.onClick} className={classes}>
+      <Link to={props.to} state={props.state} onClick={props.onClick} className={classes}>
         {children}
       </Link>
     );

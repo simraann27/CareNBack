@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useJourney, stage } from '../api/useJourney';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { fetchClientOverviewData } from '@/features/clients/api/clientPortal';
 import { DashboardWelcome } from '@/features/clients/components/DashboardWelcome';
@@ -15,6 +16,16 @@ import { useClientPortal } from '@/features/clients/context/ClientPortalContext'
 import type { ClientOverviewData } from '@/features/clients/types';
 
 export function ClientDashboardPage() {
+  const { data, error, refresh } = useJourney();
+  const cases = data?.cases;
+  const activeCases = cases?.filter(c => !['cancelled', 'followup_completed'].includes(c.status));
+  const current = activeCases?.[0] ?? cases?.[0];
+  const inquiry = data?.inquiries[0];
+  const status = error ? 'Journey unavailable' : !data ? 'Loading…'
+    : current ? stage(current.status) : inquiry ? 'Inquiry · ' + inquiry.status : 'No active case yet';
+  const upcoming = cases?.flatMap(c => c.bookings).filter(b =>
+    b.status === 'confirmed' && b.start && Date.parse(b.start) > Date.now()
+  ).length;
   const { session } = useAuth();
   const {
     profile,
@@ -80,12 +91,12 @@ export function ClientDashboardPage() {
   const uploadedDocumentsCount = overviewData?.uploadedDocumentsCount ?? 0;
 
   return (
-    <div className="min-w-0 space-y-8" aria-label="Client portal overview">
+    <div className="min-w-0 space-y-5 [overflow-wrap:anywhere] sm:space-y-8" aria-label="Client portal overview">
       <DashboardWelcome
         fullName={resolvedFullName}
         firstName={firstName}
         email={session?.user.email ?? null}
-        hasActiveCase={false}
+        hasActiveCase={Boolean(activeCases?.length)}
       />
 
       {profileLoading ? (
@@ -106,7 +117,11 @@ export function ClientDashboardPage() {
         />
       ) : null}
 
+      {error && <PortalErrorState message="Unable to load your journey." onRetry={refresh} />}
       <OverviewMetricsStrip
+        activeCases={activeCases?.length}
+        upcoming={upcoming}
+        invoices={overviewData?.pendingInvoices}
         uploadedDocumentsCount={
           overviewData ? overviewData.uploadedDocumentsCount : null
         }
@@ -116,6 +131,8 @@ export function ClientDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <OverviewCareJourney
+            status={status}
+            caseNumber={current?.case_number}
             personalProfileComplete={personalProfileComplete}
             patientDetailsComplete={patientDetailsComplete}
             uploadedDocumentsCount={uploadedDocumentsCount}
@@ -140,7 +157,7 @@ export function ClientDashboardPage() {
           />
         </div>
         <div className="lg:col-span-5">
-          <OverviewSupportCard />
+          <OverviewSupportCard coordinator={current?.coordinator ?? (data ? 'Awaiting assignment' : status)} />
         </div>
       </div>
     </div>

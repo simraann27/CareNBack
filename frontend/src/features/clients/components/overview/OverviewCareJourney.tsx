@@ -11,12 +11,15 @@ type JourneyMilestone = {
 };
 
 type OverviewCareJourneyProps = {
+  status: string;
+  caseNumber?: string;
   personalProfileComplete: boolean;
   patientDetailsComplete: boolean;
   uploadedDocumentsCount: number;
 };
 
 export function OverviewCareJourney({
+  status, caseNumber,
   personalProfileComplete,
   patientDetailsComplete,
   uploadedDocumentsCount,
@@ -49,10 +52,9 @@ export function OverviewCareJourney({
     },
     {
       id: 'case-coordination',
-      title: 'Concierge case & itemized plan',
-      detail:
-        'Opened once your inquiry is reviewed and a coordinator is assigned.',
-      state: 'awaiting',
+      title: 'Concierge case',
+      detail: caseNumber ? 'Case ' + caseNumber : 'Your coordinator opens a case after reviewing your inquiry.',
+      state: caseNumber ? 'completed' : 'awaiting',
     },
   ];
 
@@ -86,12 +88,12 @@ export function OverviewCareJourney({
               id="care-journey-heading"
               className="mt-1.5 font-serif text-2xl font-medium text-[#1E2528] dark:text-[#F4EFE6]"
             >
-              Pre-coordination preparation
+              {caseNumber ? 'Case ' + caseNumber : 'Care preparation'}
             </h2>
           </div>
 
           <span className="inline-flex items-center rounded-md border border-[#E5DDD0] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-medium text-[#4A5257] dark:border-white/15 dark:bg-white/5 dark:text-[#D5DEE3]">
-            Status: Awaiting active case
+            {status}
           </span>
         </div>
 

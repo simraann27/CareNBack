@@ -58,12 +58,16 @@ export function DashboardWelcome({
               ? 'Review your active coordination status, upcoming schedule, and latest updates from your Care & Back desk.'
               : 'Prepare your personal details, medical travel documents, and preferences ahead of concierge coordination in Delhi NCR.'}
           </p>
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-sm font-semibold">
+            <Link className="rounded-xl bg-[#1F5E5B] px-4 py-3 text-white hover:bg-[#164946]" to="/portal/client/journey">View journey</Link>
+            <Link className="underline underline-offset-4" to="/portal/client/inquiry">New inquiry</Link>
+          </div>
         </div>
 
         <Link
           to="/portal/client/profile"
           aria-label="Open your client profile"
-          className="group inline-flex w-fit shrink-0 items-center gap-3.5 rounded-lg border border-[#E5DDD0] bg-[#FDFBF7] px-3.5 py-2.5 transition-colors hover:border-[#B35C43]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B35C43] dark:border-white/12 dark:bg-[#13222F] dark:hover:border-[#DC8A72]/60"
+          className="group inline-flex w-fit max-w-full shrink-0 items-center gap-3.5 rounded-lg border border-[#E5DDD0] bg-[#FDFBF7] px-3.5 py-2.5 transition-colors hover:border-[#B35C43]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B35C43] dark:border-white/12 dark:bg-[#13222F] dark:hover:border-[#DC8A72]/60"
         >
           <span
             aria-hidden="true"

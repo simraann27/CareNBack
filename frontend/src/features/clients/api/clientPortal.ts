@@ -135,16 +135,18 @@ export async function fetchActiveServiceCategories(): Promise<
 export async function fetchClientOverviewData(
   userId: string,
 ): Promise<ClientOverviewData> {
-  const { data, count, error } = await supabase
-    .from('client_documents')
-    .select('id, category_slug, file_name, created_at', { count: 'exact' })
-    .eq('profile_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(4);
+  const [{ data, count, error }, invoices] = await Promise.all([
+    supabase.from('client_documents')
+      .select('id, category_slug, file_name, created_at', { count: 'exact' })
+      .eq('profile_id', userId).order('created_at', { ascending: false }).limit(4),
+    supabase.from('invoices').select('id', { count: 'exact', head: true })
+      .eq('client_profile_id', userId).in('status', ['issued', 'partially_paid', 'overdue']),
+  ]);
 
   if (error) throw error;
 
   return {
+    pendingInvoices: invoices.error ? null : invoices.count,
     uploadedDocumentsCount: count ?? 0,
     recentDocuments: data ?? [],
   };

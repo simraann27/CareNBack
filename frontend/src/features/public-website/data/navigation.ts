@@ -2,9 +2,9 @@ import type { NavItem } from '@/types/landing';
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '/#top' },
-  { label: 'Doctors', href: '/doctors', isRoute: true, isFuture: true },
-  { label: 'Hospitals', href: '/hospitals', isRoute: true, isFuture: true },
-  { label: 'Services', href: '/#services' },
+  { label: 'Doctors', href: '/doctors', isRoute: true },
+  { label: 'Hospitals', href: '/hospitals', isRoute: true },
+  { label: 'Providers', href: '/directory', isRoute: true },
   { label: 'How It Works', href: '/#how-it-works' },
   { label: 'Plans', href: '/#plans' },
   { label: 'Contact', href: '/#contact' },
@@ -12,16 +12,18 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
 
 export const FOOTER_QUICK_LINKS = [
   { label: 'Home', href: '/#top' },
+  { label: 'Services', href: '/#services' },
   { label: 'How It Works', href: '/#how-it-works' },
   { label: 'Concierge Plans', href: '/#plans' },
   { label: 'FAQ', href: '/#faq' },
 ];
 
 export const FOOTER_MEDICAL_LINKS = [
+  { label: 'Find a service provider', href: '/directory', isRoute: true },
   { label: 'Medical & Doctor Coordination', href: '/#services' },
   { label: 'During & After Treatment', href: '/#services' },
-  { label: 'Doctors Directory (Coming Soon)', href: '/doctors', isRoute: true },
-  { label: 'Hospitals Directory (Coming Soon)', href: '/hospitals', isRoute: true },
+  { label: 'Find a specialist', href: '/doctors', isRoute: true },
+  { label: 'Hospital directory', href: '/hospitals', isRoute: true },
 ];
 
 export const FOOTER_TRAVEL_LINKS = [

@@ -44,10 +44,27 @@ export async function signInWithEmail(email: string, password: string) {
 }
 
 export async function signInWithGoogle() {
-  return supabase.auth.signInWithOAuth({
+  const result = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: getAuthRedirect('/auth/callback?flow=google') },
+    options: {
+      redirectTo: getAuthRedirect('/auth/callback?flow=google'),
+      skipBrowserRedirect: true,
+    },
   });
+
+  if (result.error) return result;
+  if (!result.data?.url) {
+    throw new Error('Google sign-in URL was not returned.');
+  }
+
+  const parsedUrl = new URL(result.data.url);
+  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+    throw new Error('Google sign-in returned an invalid redirect URL.');
+  }
+
+  // Navigate explicitly in the current tab so Google OAuth never spawns an extra tab or popup.
+  window.location.assign(parsedUrl.toString());
+  return result;
 }
 
 export async function resendSignupVerification(email: string) {
@@ -69,7 +86,7 @@ export async function updatePassword(password: string) {
 }
 
 export async function signOut() {
-  return supabase.auth.signOut();
+  return supabase.auth.signOut({ scope: 'local' });
 }
 
 export async function syncProfileFromMetadata(user: User): Promise<void> {
@@ -88,7 +105,7 @@ export async function syncProfileFromMetadata(user: User): Promise<void> {
     phone?: string | null;
     country_code?: string | null;
   } = {};
-  const fullName = metadataString(metadata, 'full_name');
+  const fullName = metadataString(metadata, 'full_name') ?? metadataString(metadata, 'name');
   const phone = metadataString(metadata, 'phone');
   const countryCode = metadataString(metadata, 'country_code')?.toUpperCase();
 

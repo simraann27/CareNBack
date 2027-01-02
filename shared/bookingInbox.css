@@ -1,0 +1,92 @@
+.booking-inbox {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.booking-inbox button,
+.booking-inbox a {
+  font-weight: 600;
+  cursor: pointer;
+  color: #14615b;
+  padding-block: 7px;
+  font-size: 13px;
+}
+.booking-inbox button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.booking-inbox .bi-trigger {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  border-radius: 24px;
+  padding: 8px 13px;
+  background: #e2efea;
+}
+.bi-trigger span {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 5px;
+  border-radius: 14px;
+  background: #185954;
+  color: white;
+}
+.bi-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 35;
+  width: min(390px, 100%);
+  max-height: min(65dvh, 620px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fffdf9;
+  color: #192d39;
+  border-radius: 18px;
+  border: 1px solid #dcded7;
+  padding: 16px;
+  box-shadow: 0 15px 45px #10222e25;
+  overflow-wrap: anywhere;
+}
+.bi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bi-panel article {
+  margin-block: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  border-left: 3px solid transparent;
+}
+.bi-panel article[data-unread='true'] {
+  background: #1f857710;
+  border-color: #218679;
+}
+.bi-panel time,
+.bi-panel small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.bi-panel p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.dark .bi-panel {
+  background: #142632;
+  color: #f7f3ed;
+  border-color: #365056;
+}
+.dark .booking-inbox :is(button, a) {
+  color: #95ddd3;
+}
+.dark .booking-inbox .bi-trigger {
+  background: #163b3d;
+}

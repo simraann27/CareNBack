@@ -2,15 +2,8 @@ import { Link, Navigate } from 'react-router-dom';
 import { AuthMessage } from '@/features/auth/components/AuthMessage';
 import { AuthPageLayout } from '@/features/auth/components/AuthPageLayout';
 import { AUTH_SUBMIT_CLASS } from '@/features/auth/components/authStyles';
-import { SignOutButton } from '@/features/auth/components/SignOutButton';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { AppRole } from '@/features/auth/types';
-
-const PORTAL_PATHS: Record<AppRole, string> = {
-  agency_admin: '/portal/admin',
-  provider: '/portal/provider',
-  client: '/portal/client',
-};
+import { resolvePortalPath } from '@/features/auth/types';
 
 export function PortalHomeRedirect() {
   const { session, sessionLoading, roleState, roleError, roles, refreshRoles } = useAuth();
@@ -22,10 +15,9 @@ export function PortalHomeRedirect() {
     return <p role="status" className="px-4 py-16 text-center">Loading your account…</p>;
   }
   if (roleState === 'error') return <RoleLookupError message={roleError} retry={refreshRoles} />;
-  const destination = (['agency_admin', 'provider', 'client'] as const)
-    .find((role) => roles.includes(role));
+  const destination = resolvePortalPath(roles);
   return destination
-    ? <Navigate to={PORTAL_PATHS[destination]} replace />
+    ? <Navigate to={destination} replace />
     : <Navigate to="/portal/unassigned" replace />;
 }
 
@@ -41,17 +33,6 @@ function RoleLookupError({ message, retry }: { message: string | null; retry: ()
           Retry permission check
         </button>
       </div>
-    </AuthPageLayout>
-  );
-}
-
-export function PortalPlaceholder({ role }: { role: AppRole }) {
-  return (
-    <AuthPageLayout
-      title="Your account is ready"
-      description={`Signed in with the ${role.replace('_', ' ')} role. Dashboard features will be introduced in a later milestone.`}
-    >
-      <SignOutButton className={AUTH_SUBMIT_CLASS} />
     </AuthPageLayout>
   );
 }

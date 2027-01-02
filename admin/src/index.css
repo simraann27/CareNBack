@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --surface-page: #FAF7F2;
+  --text-primary: #1E2528;
+  --accent-admin: #B35C43;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-page: #0B151D;
+  --text-primary: #F4EFE6;
+  --accent-admin: #DC8A72;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-admin);
+    outline-offset: 3px;
+  }
+
+  /* Match browser autofill background to our warm stone & deep slate themes */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1e2528;
+    -webkit-box-shadow: 0 0 0 1000px #fdfbf7 inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f4efe6;
+    -webkit-box-shadow: 0 0 0 1000px #121f29 inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep column sorting accessible while displaying each mobile record as a card. */
+@media (width < 40rem) {
+  .admin-data-table, .admin-data-table :is(thead, tbody) { display: block; width: 100%; }
+  .admin-data-table thead tr { display: flex; overflow-x: auto; }
+  .admin-data-table th { padding: .85rem .65rem; }
+  .admin-data-table th:not(:has(button)) { display: none; }
+  .admin-data-table tbody tr { display: grid; gap: .55rem; padding: 1rem; }
+  .admin-data-table tbody td:not([colspan]) {
+    display: grid;
+    grid-template-columns: minmax(4rem, 30%) minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+  .admin-data-table td :is(button,select) { min-height: 2.5rem; }
+  .admin-data-table td:has(.animate-pulse) { display: block; }
+}

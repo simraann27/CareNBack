@@ -17,7 +17,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'supported-location',
     question: 'Which location in India do you currently support?',
     answer:
-      'During our initial launch phase, Care & Back exclusively supports care and travel coordination in Delhi NCR (New Delhi, Gurugram, and Noida).',
+      'We coordinate care and travel in Delhi NCR, including New Delhi, Gurugram and Noida. You can also use our hospital directory to contact hospitals in other Indian cities directly.',
   },
   {
     id: 'individual-services',
@@ -29,13 +29,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'medical-expenses-included',
     question: 'Are medical expenses included in package prices?',
     answer:
-      'No. Package prices ($999.99 for Basic and $2,500 for Popular) cover the Care & Back agency coordination fee only. Clinical procedures, diagnostic tests, prescriptions, flights, visas, accommodation, and non-included services are billed separately. You will always receive an itemized quote to review before approving.',
+      'No. Care & Back charges an agency fee for connecting you with providers and coordinating your care and travel. Basic starts at $999.99 USD and Popular at $2,500 USD. Doctor visits, hospital treatment, tests, medicines, hotels and transport are billed separately. Your quote shows these estimates separately from our fee.',
   },
   {
     id: 'provider-verification',
     question: 'How are doctors and hospitals verified?',
     answer:
-      'Providers apply with their category, practice details, and supporting credentials. Before any doctor, clinic, hospital, or service partner is approved for listing on our platform, our team reviews their submitted credentials and relevant professional or facility affiliations.',
+      'We review credentials and relevant affiliations when providers apply to join Care & Back. The public hospital directory also lists independent hospitals using their official contact information. A directory entry alone does not indicate partner approval.',
   },
   {
     id: 'travel-with-companion',

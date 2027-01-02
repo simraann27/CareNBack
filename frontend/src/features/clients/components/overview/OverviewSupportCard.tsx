@@ -1,7 +1,7 @@
-import { ArrowRight, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export function OverviewSupportCard() {
+export function OverviewSupportCard({ coordinator }: { coordinator: string }) {
   return (
     <section
       aria-labelledby="support-section-heading"
@@ -25,23 +25,14 @@ export function OverviewSupportCard() {
             Assigned coordinator
           </p>
           <p className="mt-1 text-sm font-medium text-[#1E2528] dark:text-[#F4EFE6]">
-            Not yet assigned
+            {coordinator}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-[#5B6469] dark:text-[#A9B7C2]">
-            An agency coordinator is assigned only after your care inquiry has
-            been submitted and reviewed by Care &amp; Back.
+            Open support to contact your concierge team.
           </p>
         </div>
 
         <dl className="mt-5 space-y-3 text-xs text-[#5B6469] dark:text-[#A9B7C2]">
-          <div className="flex items-center gap-2.5">
-            <Mail
-              className="h-3.5 w-3.5 shrink-0 text-[#B35C43] dark:text-[#DC8A72]"
-              aria-hidden="true"
-            />
-            <dt className="sr-only">Concierge email</dt>
-            <dd>concierge@careandback.example</dd>
-          </div>
           <div className="flex items-center gap-2.5">
             <MapPin
               className="h-3.5 w-3.5 shrink-0 text-[#B35C43] dark:text-[#DC8A72]"

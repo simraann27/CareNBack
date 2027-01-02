@@ -35,7 +35,13 @@ $$;
    credential out of application code and rotate/restrict it under the
    organization's secret-management process.
 
-Later provider role grants and revocations should use the admin-only
-`grant_provider_role` and `revoke_provider_role` functions. A role grant does
-not create a provider profile or publish a listing; the provider completes
-their profile and an admin reviews and publishes it separately.
+## First Super Admin
+
+Before enabling staff checks, independently verify the owner and their active agency admin role.
+A trusted database administrator must create the matching active admin_staff record
+with staff_role set to super_admin and is_super_admin set to true. Verify that the
+owner can sign in and manage staff before deactivating any other administrator.
+Never select an owner based on the order or number of existing accounts.
+
+Provider access is granted through process_provider_application after credential review.
+Publish the listing separately in Providers.

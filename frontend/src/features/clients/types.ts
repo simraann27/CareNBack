@@ -158,6 +158,7 @@ export type OverviewDocumentSummary = Pick<
 >;
 
 export type ClientOverviewData = {
+  pendingInvoices: number | null;
   uploadedDocumentsCount: number;
   recentDocuments: OverviewDocumentSummary[];
 };

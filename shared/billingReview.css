@@ -1,0 +1,27 @@
+.billing-review { max-width: 62rem; margin: auto; color: #122e37; font-size: .925rem; overflow-wrap: anywhere; }
+.billing-review :is(fieldset,form,.br-card,.br-invoice) { display: grid; min-width: 0; gap: 1rem; }
+.billing-review fieldset { margin-top: 1rem; }
+.billing-review h1,.billing-review h2 { font-family: Georgia,serif; font-size: clamp(1.6rem,4vw,2rem); line-height: 1.2; }
+.billing-review h2 { font-size: 1.4rem; }
+.billing-review h3 { font-weight: 650; }
+.billing-review .br-row,.billing-review .br-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.billing-review .br-line { align-items: end; }
+.billing-review .br-card { padding: clamp(1rem,3vw,1.6rem); border: 1px solid #82989155; border-radius: 1rem; background: #fff; }
+.billing-review .br-note,.billing-review .br-invoice { margin: 1rem 0; padding: 1rem; border-radius: .8rem; background: #438b8217; }
+.billing-review .br-invoice { margin: 0; }
+.billing-review b { background: #438b8226; text-transform: capitalize; border-radius: 1rem; padding: .25rem .8rem; font-size: .8rem; }
+.billing-review small { font-size: .815rem; opacity: .85; }
+.billing-review label { display: grid; gap: .35rem; min-width: 0; flex: 1 1 8rem; font-size: .85rem; }
+.billing-review :is(input,select,textarea,button) { border: 1px solid #81949199; border-radius: .65rem; padding: .65rem; min-width: 0; font: inherit; }
+.billing-review :is(input,select,textarea) { width: 100%; background: #fff; }
+.billing-review button { cursor: pointer; width: fit-content; padding-inline: 1rem; font-weight: 600; }
+.billing-review button:hover { background: #438b8222; }
+.billing-review button.br-primary { background: #145c56; color: white; }
+.billing-review button:disabled { opacity: .6; cursor: wait; }
+.billing-review [role=alert] { border-left: 3px solid #d47554; padding: .5rem; }
+.dark .billing-review { color: #f4efe6; }
+.dark .billing-review :is(.br-card,input,select,textarea) { background: #13222f; }
+@media (max-width: 540px) {
+  .billing-review .br-line label { flex-basis: 100%; }
+  .billing-review .br-row { gap: .5rem; }
+}

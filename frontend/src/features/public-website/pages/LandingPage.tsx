@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ClientJourneySection } from '@/features/public-website/sections/ClientJourneySection';
 import { FaqSection } from '@/features/public-website/sections/FaqSection';
 import { HeroSection } from '@/features/public-website/sections/HeroSection';
+import { HospitalDirectory } from '@/features/public-website/sections/HospitalDirectory';
 import { HowItWorksSection } from '@/features/public-website/sections/HowItWorksSection';
 import { InquiryContactSection } from '@/features/public-website/sections/InquiryContactSection';
 import { PlansSection } from '@/features/public-website/sections/PlansSection';
@@ -9,8 +11,9 @@ import { ServicesSection } from '@/features/public-website/sections/ServicesSect
 import { TrustPillarsSection } from '@/features/public-website/sections/TrustPillarsSection';
 
 export function LandingPage() {
+  const { state } = useLocation();
   const [preselectedService, setPreselectedService] = useState<string | null>(
-    null,
+    typeof state?.service === 'string' ? state.service : null,
   );
   const [preselectedPlan, setPreselectedPlan] = useState<string | null>(null);
 
@@ -33,6 +36,7 @@ export function LandingPage() {
       <HeroSection />
       <TrustPillarsSection />
       <ServicesSection onSelectServiceCategory={handleSelectServiceCategory} />
+      <HospitalDirectory />
       <HowItWorksSection />
       <PlansSection onSelectPlan={handleSelectPlan} />
       <ClientJourneySection />

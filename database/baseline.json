@@ -1,0 +1,16 @@
+{
+  "202612190001_profiles_and_roles.sql": "43eb013cb29827bd962f0c9a046af344bba3d6661e429e9440af3f1363caa222",
+  "202612190002_catalog_and_locations.sql": "b24dcdc995f1b37bceb3618d06eee3986222a087da9ea3d4e960b3a0bfa2bb3a",
+  "202612190003_provider_profiles.sql": "17e2ea64d2584ddf6df5be71a9c1fdf48f6417de2da5a123155bd06053680359",
+  "202612190004_provider_policies.sql": "c13b9647516608757aed13c7f6d20262ab32682a7dc0e3a4f23a049dcd7d6f54",
+  "202612190005_provider_admin_workflows.sql": "6c4611bfabf34abb8d6e9ad8e4a270a50de36efa556e9db2d27dfa99a9d9d48d",
+  "202612190006_provider_security_corrections.sql": "2031bea7f413cb1c4995f61a23438bcd7eb9f8079ff3bd1828e08595881d6e16",
+  "202612190007_provider_role_workflows.sql": "6c4ba1c4b219ffc1595e98eed58885de2cd43b5c5bd9f27912a3cc8b0201eb1c",
+  "202612190008_provider_locations.sql": "521eedaed7d560ba0ff6e959f1585935efdacee7079c2110f391e6533cfe4f96",
+  "202612200001_backfill_existing_auth_users.sql": "c9fe89bf9beaff4e3291e71874e82a25b97a911d93cf5e067c0072809ef5191b",
+  "202612200002_client_profiles.sql": "dab50712d94141f4f0424da3526fca861a656246de5e0015690aded69f66900f",
+  "202612200003_client_documents.sql": "8648cd07ccc9c82a508e5bf2bbef0692a655901f9ed2dc07a180ec429efe3221",
+  "202612290001_admin_core_rbac_audit_staff.sql": "4b12eadc4d798fe77579681328fc13e04a1b39ff60d7274e160b7c47b0a1dfcc",
+  "202612290002_catalog_services_packages_providers.sql": "5009d608b223407fb7c3ee7ae6ae370a31f3588ced7db1fc47199300cd3ea7fb",
+  "202612290003_cases_quotes_bookings_payments_support.sql": "61c563906cd48d03d11cf60bb596bf71b327cdf08c3a0bbc1b536a91b2fa812f"
+}
