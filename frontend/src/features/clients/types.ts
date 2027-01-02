@@ -151,3 +151,14 @@ export type ClientDocumentRecord = {
   created_at: string;
   updated_at: string;
 };
+
+export type OverviewDocumentSummary = Pick<
+  ClientDocumentRecord,
+  'id' | 'category_slug' | 'file_name' | 'created_at'
+>;
+
+export type ClientOverviewData = {
+  pendingInvoices: number | null;
+  uploadedDocumentsCount: number;
+  recentDocuments: OverviewDocumentSummary[];
+};

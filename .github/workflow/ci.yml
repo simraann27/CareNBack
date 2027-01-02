@@ -1,0 +1,85 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-ci:
+    name: Frontend Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Run frontend ESLint
+        run: npm run lint --workspace=frontend
+
+      - name: Run frontend TypeScript typecheck
+        run: npm run typecheck --workspace=frontend
+
+      - name: Run frontend Vitest smoke tests
+        run: npm run test --workspace=frontend
+
+      - name: Build frontend production bundle
+        run: npm run build --workspace=frontend
+
+  backend-ci:
+    name: Backend Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Run backend ESLint
+        run: npm run lint --workspace=backend
+
+      - name: Run backend TypeScript typecheck
+        run: npm run typecheck --workspace=backend
+
+      - name: Run backend Vitest & Supertest suite
+        run: npm run test --workspace=backend
+
+      - name: Build backend TypeScript output
+        run: npm run build --workspace=backend
