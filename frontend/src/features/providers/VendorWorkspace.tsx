@@ -1,8 +1,9 @@
 import { useBookingFeed } from '../../../../shared/useBookingFeed';
 import { Operations } from './Operations';
+import { clientPortal } from '@/lib/portalSites';
 import { configFor } from './operationTypes';
 import ProviderPage from './ProviderPage';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -61,6 +62,19 @@ function Workspace({ owner }: { owner: string }) {
   const [banner, setBanner] = useState<{ key: string; message: string; error: boolean }>();
   const current = data?.key === key ? data : undefined;
   const [pending, setPending] = useState(false);
+  const refresh = useCallback(() => setRevision((n) => n + 1), []);
+  useEffect(() => {
+    if (!setup) return;
+    const check = () => { if (!document.hidden) refresh(); };
+    const timer = window.setInterval(check, 15000);
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [setup, refresh]);
   useEffect(() => {
     if (!links.includes(section)) return;
     const controller = new AbortController();
@@ -72,9 +86,11 @@ function Workspace({ owner }: { owner: string }) {
         const result = await view(dashboard ? 'assignments' : section, page, ticket, signal);
         if (signal.aborted) return;
         if (!result) {
+          setData(undefined);
           setSetup(true);
           return;
         }
+        setSetup(false);
         setData({ key, profile: result.profile, page: result });
       } catch (e) {
         if (!signal.aborted)
@@ -86,9 +102,8 @@ function Workspace({ owner }: { owner: string }) {
     void load();
     return () => controller.abort();
   }, [key, section, page, ticket, revision, dashboard, bookingRefresh]);
-  if (setup) return <ProviderPage />;
+  if (setup) return <ProviderPage onCheckAccess={refresh} />;
   if (!links.includes(section)) return <Navigate to={root} replace />;
-  const refresh = () => setRevision((n) => n + 1);
   const run: Task = async (task, success) => {
     if (busy) return false;
     setBusy(true);
@@ -166,7 +181,7 @@ function Workspace({ owner }: { owner: string }) {
         </nav>
         <div className="vendor-switch">
           {roles.includes('client') && (
-            <Link to="/portal/client">
+            <Link to={clientPortal}>
               <ArrowLeftRight size={16} />
               Client portal
             </Link>

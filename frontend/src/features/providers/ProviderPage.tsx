@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { clientPortal } from '@/lib/portalSites';
+import { SignOutButton } from '@/features/auth/components/SignOutButton';
 import './vendor.css';
 import { BusinessFields } from './BusinessFields';
 import { submitFile } from './vendorApi';
@@ -14,12 +16,12 @@ const button =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-[#1f5e5b] px-5 py-3 text-sm font-medium text-white hover:bg-[#164946] disabled:opacity-50';
 type RecordSet = Awaited<ReturnType<typeof loadProvider>>;
 
-export default function ProviderPage() {
+export default function ProviderPage({ onCheckAccess }: { onCheckAccess: () => void }) {
   const { session } = useAuth();
-  return session ? <Provider key={session.user.id} owner={session.user.id} /> : null;
+  return session ? <Provider key={session.user.id} owner={session.user.id} onCheckAccess={onCheckAccess} /> : null;
 }
 
-function Provider({ owner }: { owner: string }) {
+function Provider({ owner, onCheckAccess }: { owner: string; onCheckAccess: () => void }) {
   const [result, setResult] = useState<RecordSet>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -39,6 +41,7 @@ function Provider({ owner }: { owner: string }) {
   }, [owner, revision]);
 
   function reload() {
+    onCheckAccess();
     setResult(undefined);
     setError('');
     setRevision((n) => n + 1);
@@ -67,13 +70,16 @@ function Provider({ owner }: { owner: string }) {
   );
   const content = (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 space-y-6 text-[#10222e] dark:text-[#f4efe6] [overflow-wrap:anywhere]">
-      <Link className="text-sm underline" to="/portal/client">
-        Return to client portal
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <Link className="underline" to={clientPortal}>Return to client portal</Link>
+        <SignOutButton className="underline" />
+      </div>
       <PortalPageHeader
         eyebrow="Care & Back · Provider network"
         title="Vendor setup"
-        description="Choose your provider type and submit your credentials. Once the agency approves them, you can manage services and bookings."
+        description={p?.approval_status === 'pending' && !corrections
+          ? 'Your application is under review. Document verification is one step. Your vendor dashboard will open automatically after the agency approves your application.'
+          : 'Choose your provider type and submit your credentials for agency approval.'}
         action={
           <button className={button} disabled={busy} onClick={reload}>
             <RefreshCw size={15} /> Refresh
@@ -120,11 +126,7 @@ function Provider({ owner }: { owner: string }) {
               {p.verification_expires_at && (
                 <p className="mt-3 text-sm">Verification expires {p.verification_expires_at}</p>
               )}
-              {approved && (
-                <a href="/portal/provider" className={button + ' mt-4'}>
-                  Open vendor dashboard
-                </a>
-              )}
+              {approved && <p role="status">Checking dashboard access…</p>}
             </div>
           </section>
           {corrections && (

@@ -1,6 +1,5 @@
 import { NavLink } from 'react-router-dom';
 import {
-  Building2,
   CalendarDays,
   CircleHelp,
   CreditCard,
@@ -24,7 +23,6 @@ export const CLIENT_PORTAL_NAV = [
   { label: 'Documents', to: '/portal/client/documents', icon: FileText, end: false },
   { label: 'Payments', to: '/portal/client/payments', icon: CreditCard, end: false },
   { label: 'Profile', to: '/portal/client/profile', icon: UserRound, end: false },
-  { label: 'Vendor portal', to: '/portal/provider', icon: Building2, end: false },
   { label: 'Support', to: '/portal/client/support', icon: CircleHelp, end: false },
 ] as const;
 
@@ -63,10 +61,7 @@ export function ClientDashboardSidebar({
   onNavigate,
   showHeader = true,
 }: ClientDashboardSidebarProps) {
-  const { session, roles } = useAuth();
-  const navigation = CLIENT_PORTAL_NAV.filter(
-    (item) => item.to !== '/portal/provider' || roles.includes('provider'),
-  );
+  const { session } = useAuth();
   const profileName = profile?.full_name?.trim();
   const metadataName = session?.user.user_metadata?.full_name;
   const displayName =
@@ -90,7 +85,7 @@ export function ClientDashboardSidebar({
             Navigation
           </p>
           <ul className="space-y-1">
-            {navigation.map(({ label, to, icon: Icon, end }) => (
+            {CLIENT_PORTAL_NAV.map(({ label, to, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}

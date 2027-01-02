@@ -382,7 +382,7 @@ export function ProviderApplicationsPage() {
                                     : item,
                                 ),
                               );
-                              toast.success('Credential verified.');
+                              toast.success('Credential verified. Select Approve application to unlock the vendor dashboard.');
                             } catch (error) {
                               toast.error(
                                 error instanceof Error ? error.message : 'Verification failed.',

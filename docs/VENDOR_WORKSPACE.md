@@ -1,8 +1,7 @@
 # Vendor workspace
 
 Every account starts as a client. In Admin > Clients, open the active client and
-choose **Grant vendor access**. The client retains both roles. Refresh the client
-portal and open **Vendor portal** at `/portal/provider`. Only invited clients
+choose **Grant vendor access**. The client retains both roles. Sign in on the separate vendor site at `http://127.0.0.1:5213/sign-in`. The client dashboard contains no vendor controls. Application approval opens the vendor workspace automatically on focus or within 15 seconds in a visible tab. Document verification alone does not grant operational access. Only invited clients
 can upload registration credentials. The provider type dropdown uses active
 service categories. Doctor, hospital, pharmacy, hotel, diagnostic-lab, travel-agency,
 travel-transport and other use dedicated fields. New categories use the general form.

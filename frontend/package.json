@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:vendor": "vite --mode vendor --host 127.0.0.1 --port 5213 --strictPort",
+    "build:vendor": "tsc -b && vite build --mode vendor --outDir ../vendor/dist --emptyOutDir",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",

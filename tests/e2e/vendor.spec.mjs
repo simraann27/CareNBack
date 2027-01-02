@@ -22,7 +22,7 @@ async function fixture(page, admin = false, setup = false) {
   const calls = [];
   await page.addInitScript((admin) => {
     localStorage.setItem(
-      admin ? 'care-and-back-admin-auth' : 'sb-fixture-auth-token',
+      admin ? 'care-and-back-admin-auth' : location.port === '5273' ? 'care-and-back-vendor-auth' : 'sb-fixture-auth-token',
       JSON.stringify({
         access_token: 'mock',
         refresh_token: 'mock',
@@ -105,11 +105,69 @@ async function fits(page) {
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(1);
 }
+test('Separate sign-in, grant refresh and revoked vendor access', async ({page}) => {
+  const client = 'http://127.0.0.1:5271';
+  const vendor = 'http://127.0.0.1:5273';
+  const auth = { access_token:'fixture', token_type:'bearer', refresh_token:'fixture',
+    expires_in:3600, expires_at:Math.floor(Date.now()/1000)+3600,
+    user:{id:'fixture',email:'fixture@example.invalid',user_metadata:{}} };
+  await page.addInitScript(({client,auth}) => {
+    if (location.origin === client) localStorage.setItem('sb-fixture-auth-token',JSON.stringify(auth));
+  }, {client,auth});
+  let granted = false;
+  let approved = false;
+  let views = 0;
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if ([client,vendor].includes(url.origin)) return route.continue();
+    if (url.hostname !== 'fixture.supabase.invalid') return route.abort();
+    const table = url.pathname.split('/').pop();
+    let json = [];
+    if (table === 'token') json = auth;
+    if (table === 'client_journey') json = {cases:[],inquiries:[],bookings:[],updates:[]};
+    if (table === 'user_roles') json = granted ? [{role:'client'},{role:'provider'}] : [{role:'client'}];
+    if (table === 'vendor_view') {
+      views++;
+      const hospital = {...category, name:'Hospital', slug:'hospital'};
+      json = approved ? {profile:{...profile,categories:[hospital]},summary,items:[]} : {setup:true};
+    }
+    if (table === 'vendor_operations_page') json = {records:[],counts:{},statuses:['Scheduled','Checked in']};
+    return route.fulfill({json,headers:{'access-control-allow-origin':'*'}});
+  });
+  await page.goto(client+'/portal/provider?access_token=ignore');
+  await expect(page).toHaveURL(vendor+'/sign-in');
+  await expect(page.getByRole('heading',{name:'Vendor sign in'})).toBeVisible();
+  await page.getByLabel('Email address').fill('fixture@example.invalid');
+  await page.locator('#login-password').fill('fixture');
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByText(/does not have permission/)).toBeVisible();
+  expect(views).toBe(0);
+  granted = true;
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(page.getByText('Vendor setup',{exact:true})).toBeVisible();
+  await page.goto(client + '/portal');
+  await expect(page).toHaveURL(client + '/portal/client');
+  const switchPortal = page.getByRole('link',{name:'Vendor portal',exact:true});
+  await expect(page.getByRole('navigation',{name:'Client portal navigation'}).first()).toBeAttached();
+  await expect(switchPortal).toHaveCount(0);
+  await page.goto(vendor+'/portal/provider');
+  await expect(page.getByText('Vendor setup',{exact:true})).toBeVisible();
+  approved = true;
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(page.getByRole('navigation',{name:'Vendor workspace'})).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:'Appointments'})).toBeVisible();
+  await expect(page.getByText('Vendor setup',{exact:true})).toHaveCount(0);
+  granted = false;
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(page.getByText(/does not have permission/)).toBeVisible();
+  await expect(page.getByText('Vendor setup',{exact:true})).toHaveCount(0);
+});
 for (const width of [360, 768, 1440]) {
   test('Vendor workspace ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 880 });
     const calls = await fixture(page);
     await page.goto('http://127.0.0.1:5271/portal/provider');
+    await expect(page).toHaveURL('http://127.0.0.1:5273/portal/provider');
     await expect(page.getByText('Upcoming assignments')).toBeVisible();
     await fits(page);
     const nav = page.getByRole('navigation', { name: 'Vendor workspace' });
@@ -184,7 +242,7 @@ for (const width of [360, 768, 1440]) {
 test('Category-specific application and attachment', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const calls = await fixture(page, false, true);
-  await page.goto('http://127.0.0.1:5271/portal/provider');
+  await page.goto('http://127.0.0.1:5273/portal/provider');
   await page.getByLabel('Business or professional name').fill('Fixture vendor');
   await page.getByLabel('City', { exact: true }).fill('Delhi');
   await page.getByLabel('Business phone').fill('12345678');
