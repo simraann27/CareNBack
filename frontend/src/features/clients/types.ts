@@ -16,6 +16,7 @@ export type UpdateClientProfileInput = {
 export type CareRecipientType = 'self' | 'family_member';
 
 export type ClientDetailsRecord = {
+  emergency_contact_phone: string | null;
   profile_id: string;
   care_recipient: CareRecipientType | null;
   patient_name: string | null;

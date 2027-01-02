@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Pencil, ShieldAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { EmergencyContact } from '../components/EmergencyContact';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import {
   savePatientDetails,
@@ -676,6 +677,8 @@ export function ClientProfilePage() {
               </dl>
             )}
           </section>
+
+          {userId && <EmergencyContact userId={userId} />}
 
           {/* 2. Patient Details */}
           <section

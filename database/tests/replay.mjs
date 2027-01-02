@@ -22,6 +22,18 @@ await db.exec(`
   insert into public.user_roles(profile_id,role) values ('${id(2)}','agency_admin');
   insert into public.service_categories(id,slug,name) values ('${id(4)}','clinic','Clinic');
 `);
+await login(1);
+await run(`insert into public.client_profiles(profile_id, emergency_contact_phone)
+  values ('${id(1)}', '+12025550100')`);
+await assert.rejects(run("update public.client_profiles set emergency_contact_phone='123'"), /client_emergency_contact_format/);
+await login(3);
+assert.deepEqual(await run('select emergency_contact_phone from public.client_profiles'), []);
+assert.deepEqual(await run('update public.client_profiles set emergency_contact_phone=null returning profile_id'), []);
+await login(1);
+assert.equal((await run('select emergency_contact_phone from public.client_profiles'))[0].emergency_contact_phone, '+12025550100');
+await run('update public.client_profiles set emergency_contact_phone=null');
+await db.exec('reset role');
+console.log('Emergency contact validation and client isolation passed');
 const provision = readFileSync(
   new URL('../operations/provision-owner.sql', import.meta.url),
   'utf8',
