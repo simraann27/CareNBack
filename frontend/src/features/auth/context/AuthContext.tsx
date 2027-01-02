@@ -16,6 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
+  const [checkedUser, setCheckedUser] = useState<string | null>(null);
   const [roleState, setRoleState] = useState<RoleLoadState>('idle');
   const [roleError, setRoleError] = useState<string | null>(null);
   const [roleRequest, setRoleRequest] = useState(0);
@@ -56,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const userId = session?.user.id;
     if (sessionLoading) return;
     if (!userId) {
+      setCheckedUser(null);
       setRoles([]);
       setRoleState('idle');
       setRoleError(null);
@@ -64,26 +66,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setRoleState('loading');
     setRoleError(null);
-    void (async () => {
+    let pending = false;
+    const controller = new AbortController();
+    const checkRoles = async () => {
+      if (pending) return;
+      pending = true;
       try {
         const { data, error } = await supabase
           .from('user_roles')
           .select('role')
-          .eq('profile_id', userId);
+          .eq('profile_id', userId)
+          .abortSignal(controller.signal);
         if (error) throw error;
         if (!active) return;
-        setRoles((data ?? []).map((row) => row.role).filter(isAppRole));
+        const next = (data ?? []).map(row => row.role).filter(isAppRole);
+        setRoles(previous => previous.length === next.length && next.every(role => previous.includes(role)) ? previous : next);
+        setCheckedUser(userId);
+        setRoleError(null);
         setRoleState('ready');
       } catch (error) {
         if (!active) return;
+        setCheckedUser(userId);
         setRoles([]);
         setRoleState('error');
         setRoleError(error instanceof Error ? error.message : 'Role lookup failed.');
+      } finally {
+        pending = false;
       }
-    })();
+    };
+    const recheck = () => {
+      if (!document.hidden && location.pathname.startsWith('/portal/')) void checkRoles();
+    };
+    void checkRoles();
+    const timer = window.setInterval(recheck, 60000);
+    window.addEventListener('focus', recheck);
+    document.addEventListener('visibilitychange', recheck);
 
     return () => {
       active = false;
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('focus', recheck);
+      document.removeEventListener('visibilitychange', recheck);
     };
   }, [session?.user.id, sessionLoading, roleRequest]);
 
@@ -103,8 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         sessionLoading,
         sessionError,
-        roles,
-        roleState,
+        roles: checkedUser === session?.user.id ? roles : [],
+        roleState: session && checkedUser !== session.user.id ? 'loading' : roleState,
         roleError,
         refreshRoles,
         signOut,

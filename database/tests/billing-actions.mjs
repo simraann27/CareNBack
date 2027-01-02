@@ -32,21 +32,17 @@ export async function billingAction({ uid, admin, careCase }, input) {
     } else if (input.action==='decide' && !admin && ['accepted','rejected'].includes(input.choice)) {
       await rows('select public.review_quote($1,$2,$3,$4)',[input.id,input.revision,input.choice,input.reason||null]);
     } else if (input.action==='simulate' && admin) {
-      const [inv]=await rows("select * from public.invoices where id=$1 and status in ('issued','partially_paid') for update",[input.id]);
+      const [inv]=await rows("select * from public.invoices where id=$1 and status in ('issued','partially_paid')",[input.id]);
       if (!inv || !Number.isSafeInteger(input.cents) || input.cents<=0 ||
         input.cents>inv.agency_fee_amount_cents-inv.amount_paid_cents ||
         !['failed','succeeded'].includes(input.status)) throw Error('Check the outstanding balance');
       // A balance check prevents a retry from applying the same installment twice.
       if (Number(inv.amount_paid_cents)!==input.previous) throw Error('Refresh the balance');
-      await rows(`insert into public.payments(invoice_id,case_id,client_profile_id,amount_cents,status,recorded_by,
-        provider_name,external_reference,verification_source,receipt_number)
-        values($1,$2,$3,$4,$5,$6,'Local simulation','TEST-'||gen_random_uuid(),
-          case when $5='succeeded' then 'manual_override' else 'unverified' end,
-          case when $5='succeeded' then 'TEST-'||left(gen_random_uuid()::text,8) end)`,
-        [inv.id,inv.case_id,inv.client_profile_id,input.cents,input.status,uid]);
-      if(input.status==='succeeded') await rows(`update public.invoices set amount_paid_cents=amount_paid_cents+$2,
-        status=case when amount_paid_cents+$2=agency_fee_amount_cents then 'paid' else 'partially_paid' end
-        where id=$1`,[inv.id,input.cents]);
+      await rows('select public.record_invoice_payment($1,$2)',[inv.id,{
+        amount:input.cents,previous:input.previous,status:input.status,scope:'agency_fee',provider:'Local simulation',
+        reference:'TEST-'+crypto.randomUUID(),verification:input.status==='succeeded'?'manual_override':'unverified',
+        receipt:input.status==='succeeded'?'TEST-'+crypto.randomUUID():null,
+      }]);
     } else if(input.action!=='list') throw Error('Invalid action');
 
     return rows(`select q.id,q.quote_number,q.version,q.currency,q.status,q.valid_until::text,

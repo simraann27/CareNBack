@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { combinedReview, vendorOrigin } from '@/lib/portalSites';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { InquiryContactSection } from '@/features/public-website/sections/InquiryContactSection';
 import { LandingPage } from '@/features/public-website/pages/LandingPage';
@@ -10,7 +11,8 @@ const AuthCallbackPage = lazy(() => import('@/features/auth/pages/AuthCallbackPa
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const PortalHomeRedirect = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.PortalHomeRedirect })));
-const VendorWorkspace = lazy(() => import('@/features/providers/VendorWorkspace'));
+const ReviewVendorRoutes = import.meta.env.DEV && import.meta.env.MODE === 'review'
+  ? lazy(() => import('./VendorRoutes').then(m => ({ default: m.AppRoutes }))) : null;
 const DirectoryPage = lazy(() => import('@/features/directory/DirectoryPage'));
 const UnassignedRolePage = lazy(() => import('@/features/auth/pages/PortalPages').then((m) => ({ default: m.UnassignedRolePage })));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -41,8 +43,32 @@ function RouteFallback() {
   );
 }
 
+function VendorRedirect() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    if (!vendorOrigin || vendorOrigin === location.origin) return;
+    const target = new URL(vendorOrigin);
+    target.pathname = pathname;
+    const params = new URLSearchParams(search);
+    for (const key of ['page', 'ticket']) {
+      const value = params.get(key);
+      if (value) target.searchParams.set(key, value);
+    }
+    location.replace(target.href);
+  }, [pathname, search]);
+  return <p role="status" className="p-8">{vendorOrigin && vendorOrigin !== location.origin
+    ? 'Opening the vendor portal…' : 'The vendor site is unavailable. Contact your coordinator.'}</p>;
+}
+
 export function AppRoutes() {
+  const { pathname } = useLocation();
+  if (combinedReview && ReviewVendorRoutes && pathname.startsWith('/portal/provider')) {
+    return <Suspense fallback={<RouteFallback />}><ReviewVendorRoutes /></Suspense>;
+  }
+  const privateRoute = /^\/(portal|auth|sign-in|register|verify-email|forgot-password|reset-password)(\/|$)/.test(pathname);
   return (
+    <>
+    {privateRoute && <meta name="robots" content="noindex, nofollow, noarchive" />}
     <Routes>
       {/* Dedicated authenticated Client Portal layout (no public website header/footer) */}
       <Route
@@ -70,11 +96,7 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/portal/client" replace />} />
       </Route>
 
-      <Route path="/portal/provider/*" element={
-        <Suspense fallback={<RouteFallback />}>
-          <ProtectedRoute allowedRoles={['provider']}><VendorWorkspace /></ProtectedRoute>
-        </Suspense>
-      } />
+      <Route path="/portal/provider/*" element={<VendorRedirect />} />
       <Route element={<SiteLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route
@@ -136,5 +158,6 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   );
 }

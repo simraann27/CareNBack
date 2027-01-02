@@ -1,10 +1,12 @@
+import { vendorSite } from '@/lib/portalSites';
+
 export const APP_ROLES = ['client', 'provider'] as const;
 
 export type AppRole = (typeof APP_ROLES)[number];
 
 export type RoleLoadState = 'idle' | 'loading' | 'ready' | 'error';
 
-export const ROLE_PRIORITY: readonly AppRole[] = ['provider', 'client'];
+export const ROLE_PRIORITY: readonly AppRole[] = vendorSite ? ['provider'] : ['client', 'provider'];
 
 export const PORTAL_PATHS: Record<AppRole, string> = {
   provider: '/portal/provider',

@@ -86,7 +86,7 @@ export async function updatePassword(password: string) {
 }
 
 export async function signOut() {
-  return supabase.auth.signOut();
+  return supabase.auth.signOut({ scope: 'local' });
 }
 
 export async function syncProfileFromMetadata(user: User): Promise<void> {

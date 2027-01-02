@@ -1,5 +1,6 @@
 import { useBookingFeed } from '../../../../shared/useBookingFeed';
 import { Operations } from './Operations';
+import { clientPortal } from '@/lib/portalSites';
 import { configFor } from './operationTypes';
 import ProviderPage from './ProviderPage';
 import { useEffect, useState } from 'react';
@@ -166,7 +167,7 @@ function Workspace({ owner }: { owner: string }) {
         </nav>
         <div className="vendor-switch">
           {roles.includes('client') && (
-            <Link to="/portal/client">
+            <Link to={clientPortal}>
               <ArrowLeftRight size={16} />
               Client portal
             </Link>

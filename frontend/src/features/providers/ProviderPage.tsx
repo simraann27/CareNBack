@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { clientPortal } from '@/lib/portalSites';
+import { SignOutButton } from '@/features/auth/components/SignOutButton';
 import './vendor.css';
 import { BusinessFields } from './BusinessFields';
 import { submitFile } from './vendorApi';
@@ -67,9 +69,10 @@ function Provider({ owner }: { owner: string }) {
   );
   const content = (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 space-y-6 text-[#10222e] dark:text-[#f4efe6] [overflow-wrap:anywhere]">
-      <Link className="text-sm underline" to="/portal/client">
-        Return to client portal
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <Link className="underline" to={clientPortal}>Return to client portal</Link>
+        <SignOutButton className="underline" />
+      </div>
       <PortalPageHeader
         eyebrow="Care & Back · Provider network"
         title="Vendor setup"

@@ -1,29 +1,22 @@
 import { useEffect } from 'react';
+import { usePageMetadata } from '@/lib/usePageMetadata';
 import { Outlet, useLocation } from 'react-router-dom';
 import { ScrollControl } from '@/components/common/ScrollControl';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 
+const pages: Record<string, [string, string]> = {
+  '/hospitals': ['Hospitals across India | Contacts & Specialties', 'Search hospitals across India by city and specialty. Find hospital phone numbers, official websites and directions.'],
+  '/doctors': ['Find a specialist in Delhi NCR', 'Request help finding a specialist in Delhi NCR and planning a hospital appointment around your travel dates.'],
+  '/privacy': ['Your inquiry and privacy', 'Learn how Care & Back uses inquiry details and which personal information to leave out of your request.'],
+  '/terms': ['Service terms', 'Understand coordination fees, provider charges and what to confirm before booking.'],
+};
+
 export function SiteLayout() {
   const { pathname, hash } = useLocation();
   const url = new URL(pathname, window.location.origin).href;
-
-  useEffect(() => {
-    if (pathname !== '/hospitals') return;
-    const title = document.title;
-    const descriptions = [...document.querySelectorAll<HTMLMetaElement>('meta[name="description"],meta[property="og:description"]')];
-    const originals = descriptions.map(tag => tag.content);
-    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    const previous = ogTitle?.content;
-    document.title = 'Hospitals across India | Contacts & Specialties | Care & Back';
-    if (ogTitle) ogTitle.content = document.title;
-    for (const tag of descriptions) tag.content = 'Search hospitals across India by city and specialty. Find hospital phone numbers, official websites and directions.';
-    return () => {
-      document.title = title;
-      if (ogTitle && previous) ogTitle.content = previous;
-      descriptions.forEach((tag, index) => { tag.content = originals[index]; });
-    };
-  }, [pathname]);
+  const info = pages[pathname];
+  usePageMetadata(info?.[0], info?.[1]);
 
   useEffect(() => {
     if (hash) {

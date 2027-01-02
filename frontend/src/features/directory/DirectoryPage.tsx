@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { usePageMetadata } from '@/lib/usePageMetadata';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowUpRight, BedDouble, Building2, Car, FlaskConical, Hospital,
@@ -91,20 +92,9 @@ export default function DirectoryPage() {
     });
   }
   const item = data?.id === id ? data?.listings.find(p => p.provider_profile_id === id) : undefined;
-  const title = item ? item.display_name + ' | Care & Back' : 'Service providers in Delhi NCR | Care & Back';
-  useEffect(() => {
-    const previous = document.title;
-    document.title = title;
-    const tags = [...document.querySelectorAll<HTMLMetaElement>('meta[name="description"],meta[property="og:description"],meta[property="og:title"]')];
-    const originals = tags.map(tag => tag.content);
-    const description = item?.description?.slice(0, 160) ||
-      'Find approved Delhi NCR providers by service and city. Compare starting prices, view public contact details and request help planning your visit.';
-    tags.forEach(tag => { tag.content = tag.getAttribute('property') === 'og:title' ? title : description; });
-    return () => {
-      document.title = previous;
-      tags.forEach((tag, index) => { tag.content = originals[index]; });
-    };
-  }, [title, item]);
+  usePageMetadata(item?.display_name || 'Service providers in Delhi NCR',
+    item?.description?.slice(0, 160) ||
+      'Find approved Delhi NCR providers by service and city. Compare starting prices, view public contact details and request help planning your visit.');
   const wrapper = 'mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8';
   if (error) return <div role="alert" className={wrapper}>
     <p>We couldn’t load the provider directory.</p>

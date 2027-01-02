@@ -38,9 +38,12 @@ for (const width of [360, 768, 1280]) {
     for (const path of ['/privacy', '/terms', '/doctors']) {
       await page.goto('http://127.0.0.1:5271' + path);
       await expect(page.getByRole('heading', {level:1})).toBeVisible();
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content',await page.title());
       await expect(page.locator('body')).not.toContainText(/phase 1|scheduled future|legal placeholder|coming soon|platform launch/i);
     }
     await page.getByRole('link', {name:'Request a specialist'}).click();
     await expect(page.getByRole('checkbox', {name:'Medical and Doctor Coordination'})).toBeChecked();
+    await page.goto('http://127.0.0.1:5271/sign-in');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
   });
 }

@@ -269,6 +269,7 @@ for (let [name, uid, port] of [
   };
   const storage = uid === admin ? 'care-and-back-admin-auth' : 'sb-127-auth-token';
   const server = await createServer({
+    mode: 'review',
     root: fileURLToPath(root),
     cacheDir: 'node_modules/.vite-review-' + port,
     envFile: false,
@@ -295,6 +296,7 @@ for (let [name, uid, port] of [
             },
             {
               tag: 'div',
+              injectTo: 'body',
               attrs: {
                 style:
                   'position:fixed;bottom:0;right:0;background:#13222F;color:white;font:11px sans-serif;padding:4px 8px;z-index:99999;pointer-events:none',

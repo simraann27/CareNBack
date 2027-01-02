@@ -25,9 +25,9 @@ import {
   listPaymentsAndRefunds,
   recordPayment,
   reviewRefundRequest,
+  type PayableInvoice,
 } from '@/services/paymentsService';
 import type {
-  InvoiceRow,
   PaymentRow,
   PaymentStatus,
   PaymentVerificationSource,
@@ -52,9 +52,10 @@ function AgencyPayments() {
   const [tab, setTab] = useState<'payments' | 'refunds'>('payments');
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [refunds, setRefunds] = useState<RefundRow[]>([]);
-  const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
+  const [invoices, setInvoices] = useState<PayableInvoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [missingSchema, setMissingSchema] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [payModal, setPayModal] = useState(false);
   const [invoiceId, setInvoiceId] = useState('');
@@ -83,6 +84,7 @@ function AgencyPayments() {
     setRefunds(res.refunds);
     setInvoices(res.invoices);
     setMissingSchema(res.missingSchema);
+    setLoadError(res.error);
     setLoading(false);
   }, []);
 
@@ -101,8 +103,7 @@ function AgencyPayments() {
     try {
       await recordPayment({
         invoiceId: inv.id,
-        caseId: inv.case_id,
-        clientProfileId: inv.client_profile_id,
+        previousPaid: inv.amount_paid_cents,
         paymentScope: scope,
         paymentMethodLabel: methodLabel,
         providerName,
@@ -112,11 +113,15 @@ function AgencyPayments() {
         status: payStatus,
         verificationSource: verification,
         failureReason: failureReason || null,
-        recordedBy: session?.user.id ?? null,
       });
       toast.success('Payment reference recorded & audit logged.');
       setPayModal(false);
       setExternalRef('');
+      setReceiptNumber('');
+      setPayStatus('pending');
+      setVerification('unverified');
+      setInvoiceId('');
+      setFailureReason('');
       setAmountStr('');
       await load();
     } catch (err) {
@@ -214,13 +219,13 @@ function AgencyPayments() {
       key: 'actions',
       header: '',
       render: (r) =>
-        r.status === 'succeeded' ? (
+        ['succeeded', 'partially_refunded'].includes(r.status) ? (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               setRefundTarget(r);
-              setRefundAmount((r.amount_cents / 100).toFixed(2));
+              setRefundAmount(r.status === 'succeeded' ? (r.amount_cents / 100).toFixed(2) : '');
             }}
             className="cursor-pointer rounded border border-[#D8CCB9] px-2.5 py-1 text-[11px] font-semibold hover:bg-[#F3EDE3] dark:border-white/15"
           >
@@ -281,13 +286,14 @@ function AgencyPayments() {
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Refresh</span>
           </button>
-          <button type="button" disabled={missingSchema} onClick={() => setPayModal(true)} className={PRIMARY_BTN_CLASS}>
+          <button type="button" disabled={loading || !!loadError} onClick={() => setPayModal(true)} className={PRIMARY_BTN_CLASS}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Record Verified Payment</span>
           </button>
         </div>
       </div>
 
+      {loadError && !missingSchema && <p role="alert">Billing records unavailable. {loadError}</p>}
       {missingSchema ? (
         <SchemaNotice
           message="Payment and refund tables are not yet created. Run migration 202612290003."
@@ -387,7 +393,6 @@ function AgencyPayments() {
               <select className={FIELD_INPUT_CLASS} value={verification} onChange={(e) => setVerification(e.target.value as PaymentVerificationSource)}>
                 <option value="unverified">Unverified</option>
                 <option value="bank_reconciled">Bank reconciled</option>
-                <option value="webhook_verified">Webhook verified</option>
                 <option value="manual_override">Audited manual override</option>
               </select>
             </div>
@@ -449,8 +454,8 @@ function AgencyPayments() {
             <textarea rows={2} className={FIELD_INPUT_CLASS} value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} />
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void handleReviewRefund('approved')} className={SECONDARY_BTN_CLASS}>Approve</button>
-            <button type="button" onClick={() => void handleReviewRefund('processed')} className={PRIMARY_BTN_CLASS}>Mark Processed</button>
+            {reviewTarget?.status === 'requested' && <button type="button" onClick={() => void handleReviewRefund('approved')} className={SECONDARY_BTN_CLASS}>Approve</button>}
+            {reviewTarget?.status === 'approved' && <button type="button" disabled={!extRefundRef.trim()} onClick={() => void handleReviewRefund('processed')} className={PRIMARY_BTN_CLASS}>Mark Processed</button>}
             <button type="button" onClick={() => void handleReviewRefund('rejected')} className={DANGER_BTN_CLASS}>Reject</button>
           </div>
         </div>

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthMessage } from '@/features/auth/components/AuthMessage';
+import { SignOutButton } from './SignOutButton';
+import { clientPortal, vendorSite } from '@/lib/portalSites';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { AppRole } from '@/features/auth/types';
 
@@ -64,7 +66,8 @@ export function ProtectedRoute({
     return (
       <section className="mx-auto max-w-xl space-y-4 px-4 py-16">
         <AuthMessage kind="error">Your account does not have permission to view this page.</AuthMessage>
-        <Link className="underline" to="/portal">Return to your account</Link>
+        <Link className="underline" to={vendorSite ? clientPortal : '/portal'}>Return to your account</Link>
+        {vendorSite && <SignOutButton className="mt-4 underline" />}
       </section>
     );
   }

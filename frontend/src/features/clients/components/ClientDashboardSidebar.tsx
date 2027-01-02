@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { vendorPortal } from '@/lib/portalSites';
 import {
   Building2,
   CalendarDays,
@@ -24,7 +25,7 @@ export const CLIENT_PORTAL_NAV = [
   { label: 'Documents', to: '/portal/client/documents', icon: FileText, end: false },
   { label: 'Payments', to: '/portal/client/payments', icon: CreditCard, end: false },
   { label: 'Profile', to: '/portal/client/profile', icon: UserRound, end: false },
-  { label: 'Vendor portal', to: '/portal/provider', icon: Building2, end: false },
+  { label: 'Vendor portal', to: vendorPortal, icon: Building2, end: false },
   { label: 'Support', to: '/portal/client/support', icon: CircleHelp, end: false },
 ] as const;
 
@@ -65,7 +66,7 @@ export function ClientDashboardSidebar({
 }: ClientDashboardSidebarProps) {
   const { session, roles } = useAuth();
   const navigation = CLIENT_PORTAL_NAV.filter(
-    (item) => item.to !== '/portal/provider' || roles.includes('provider'),
+    (item) => item.to !== vendorPortal || roles.includes('provider'),
   );
   const profileName = profile?.full_name?.trim();
   const metadataName = session?.user.user_metadata?.full_name;
