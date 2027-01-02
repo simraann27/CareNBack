@@ -15,7 +15,7 @@ import {
 } from '@/features/clients/types';
 
 const CLIENT_DETAILS_COLUMNS =
-  'profile_id, care_recipient, patient_name, patient_date_of_birth, patient_age, patient_relationship, country_of_residence, preferred_language, time_zone, travel_preferences, created_at, updated_at';
+  'profile_id, emergency_contact_phone, care_recipient, patient_name, patient_date_of_birth, patient_age, patient_relationship, country_of_residence, preferred_language, time_zone, travel_preferences, created_at, updated_at';
 
 const CLIENT_DOCUMENTS_COLUMNS =
   'id, profile_id, category_group, category_slug, file_name, storage_path, mime_type, file_size_bytes, description, created_at, updated_at';
@@ -75,7 +75,7 @@ export async function fetchClientDetails(
 async function saveClientDetailsSection(
   userId: string,
   hasExistingRecord: boolean,
-  changes: Partial<UpdatePatientDetailsInput & UpdateTravelPreferencesInput>,
+  changes: Partial<UpdatePatientDetailsInput & UpdateTravelPreferencesInput & Pick<ClientDetailsRecord, 'emergency_contact_phone'>>,
 ): Promise<ClientDetailsRecord> {
   if (hasExistingRecord) {
     const { data, error } = await supabase
@@ -100,6 +100,10 @@ async function saveClientDetailsSection(
 
   if (error) throw error;
   return data;
+}
+
+export function saveEmergencyContact(userId: string, hasRecord: boolean, phone: string | null) {
+  return saveClientDetailsSection(userId, hasRecord, { emergency_contact_phone: phone });
 }
 
 export async function savePatientDetails(
